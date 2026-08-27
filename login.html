@@ -3,599 +3,363 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <meta name="theme-color" content="#090c10" />
-  <title>Suggestive Line | Intranet Privada</title>
+  <title>Suggestive Line | Intranet</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--em:#10b981;--cy:#06b6d4;--pu:#8b5cf6;--bg:#090c10;--border:rgba(255,255,255,.08);--muted:#9ca3af;--dim:#6b7280}
+    html,body{height:100%;background:var(--bg);font-family:'Inter',system-ui,sans-serif;color:#f3f4f6;overflow:hidden}
 
-    :root {
-      --emerald: #10b981;
-      --cyan: #06b6d4;
-      --purple: #8b5cf6;
-      --pink: #ec4899;
-      --bg: #090c10;
-      --bg-card: rgba(15, 23, 35, 0.9);
-      --border: rgba(255,255,255,0.08);
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --dim: #6b7280;
-    }
+    /* ── CANVAS ── */
+    canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 
-    html, body { height: 100%; background: var(--bg); font-family: 'Inter', system-ui, sans-serif; color: var(--text); overflow: hidden; }
+    /* ── LAYOUT ── */
+    .shell{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;height:100vh}
 
-    /* PARTICLE CANVAS */
-    #sl-particles {
-      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
-    }
+    /* LEFT VISUAL */
+    .visual{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border-right:1px solid var(--border)}
+    .vis-bg{position:absolute;inset:0;background-image:url('assets/img/hero_band.jpg');background-size:cover;background-position:center;filter:brightness(.15) saturate(.5);z-index:0}
+    .vis-over{position:absolute;inset:0;background:linear-gradient(135deg,rgba(9,12,16,.9) 0%,rgba(16,185,129,.06) 50%,rgba(9,12,16,.95) 100%);z-index:1}
+    .vis-body{position:relative;z-index:2;padding:48px;max-width:460px}
 
-    /* LOGIN SHELL */
-    .login-shell {
-      position: relative; z-index: 1;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      height: 100vh;
-    }
+    .brand-logo img{height:56px;filter:drop-shadow(0 0 18px rgba(16,185,129,.55))}
 
-    /* LEFT PANEL */
-    .login-visual {
-      position: relative;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
-      border-right: 1px solid var(--border);
-    }
+    .eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--em);margin-bottom:12px}
+    .vis-body h1{font-size:clamp(1.9rem,3vw,2.7rem);font-weight:900;line-height:1.1;letter-spacing:-.04em;color:#fff;margin:0 0 14px}
+    .vis-body h1 em{font-style:normal;background:linear-gradient(135deg,var(--em),var(--cy));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .vis-body p{color:var(--muted);font-size:.92rem;line-height:1.65}
 
-    .login-visual-bg {
-      position: absolute; inset: 0;
-      background-image: url('assets/img/hero_band.jpg');
-      background-size: cover; background-position: center;
-      filter: brightness(0.2) saturate(0.6);
-      z-index: 0;
-    }
+    .stats{display:flex;gap:16px;margin-top:32px}
+    .stat{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:14px 20px}
+    .stat strong{display:block;font-size:1.4rem;font-weight:900;color:var(--em)}
+    .stat span{font-size:.75rem;color:var(--dim)}
 
-    .login-visual-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(135deg, rgba(9,12,16,0.85) 0%, rgba(16,185,129,0.08) 50%, rgba(9,12,16,0.9) 100%);
-      z-index: 1;
-    }
+    .vis-foot{display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--dim);margin-top:32px}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--em);box-shadow:0 0 8px var(--em);animation:pulse 2s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.4)}}
 
-    .login-visual-content {
-      position: relative; z-index: 2;
-      padding: 48px;
-      display: flex; flex-direction: column; gap: 32px;
-      max-width: 480px;
-    }
+    /* RIGHT CARD */
+    .card-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;overflow-y:auto}
+    .card{width:100%;max-width:420px}
 
-    .login-brand {
-      display: flex; align-items: center; gap: 14px;
-    }
-
-    .login-brand img {
-      height: 52px;
-      filter: drop-shadow(0 0 16px rgba(16,185,129,0.6));
-    }
-
-    .welcome-copy .eyebrow {
-      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em;
-      color: var(--emerald); text-transform: uppercase; margin-bottom: 12px;
-    }
-
-    .welcome-copy h1 {
-      font-size: clamp(2rem, 3vw, 2.8rem);
-      font-weight: 900; line-height: 1.1;
-      letter-spacing: -0.04em;
-      color: #fff;
-    }
-
-    .welcome-copy h1 em {
-      font-style: normal;
-      background: linear-gradient(135deg, var(--emerald), var(--cyan));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .welcome-copy .welcome-desc {
-      margin-top: 16px;
-      color: var(--muted); font-size: 0.95rem; line-height: 1.6;
-    }
-
-    .login-stats {
-      display: flex; gap: 24px;
-    }
-
-    .stat-pill {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 18px;
-    }
-
-    .stat-pill strong { display: block; font-size: 1.3rem; font-weight: 800; color: var(--emerald); }
-    .stat-pill span { font-size: 0.78rem; color: var(--muted); }
-
-    .visual-footer {
-      display: flex; align-items: center; gap: 10px;
-      font-size: 0.8rem; color: var(--dim);
-    }
-
-    .status-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 8px var(--emerald);
-      animation: pulse 2s ease-in-out infinite;
-    }
-
-    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.3)} }
-
-    /* RIGHT PANEL */
-    .login-card-wrap {
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      padding: 32px 24px;
-      overflow-y: auto;
-    }
-
-    .login-card {
-      width: 100%; max-width: 420px;
-    }
-
-    .login-heading { margin-bottom: 32px; }
-
-    .login-heading .eyebrow {
-      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em;
-      color: var(--cyan); text-transform: uppercase; margin-bottom: 10px;
-    }
-
-    .login-heading h2 {
-      font-size: 1.9rem; font-weight: 900; color: #fff;
-      letter-spacing: -0.03em; margin-bottom: 6px;
-    }
-
-    .login-heading p { color: var(--muted); font-size: 0.9rem; }
+    .card .eyebrow{color:var(--cy)}
+    .card h2{font-size:1.9rem;font-weight:900;letter-spacing:-.03em;color:#fff;margin:6px 0 6px}
+    .card .subtitle{color:var(--muted);font-size:.88rem;margin-bottom:28px}
 
     /* FORM */
-    .field-group { margin-bottom: 18px; }
+    .fg{margin-bottom:18px}
+    .fg label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+    .iw{position:relative}
+    .iw .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:.95rem;color:var(--dim);pointer-events:none}
+    .iw input{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:13px 14px 13px 42px;color:#fff;font-size:.93rem;font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+    .iw input:focus{border-color:var(--em);box-shadow:0 0 0 3px rgba(16,185,129,.12)}
+    .toggle-pwd{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--dim);font-size:.76rem;cursor:pointer;font-family:inherit;padding:4px 6px}
+    .toggle-pwd:hover{color:var(--em)}
 
-    .field-group label {
-      display: block; font-size: 0.82rem; font-weight: 600;
-      color: var(--muted); margin-bottom: 8px;
-    }
+    .submit-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--em),var(--cy));border:none;border-radius:10px;color:#090c10;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 20px rgba(16,185,129,.3);transition:opacity .2s,transform .15s}
+    .submit-btn:hover{opacity:.92;transform:translateY(-1px)}
+    .submit-btn:disabled{opacity:.5;cursor:not-allowed}
 
-    .input-wrap { position: relative; }
+    .feedback{margin-top:14px;padding:10px 14px;border-radius:8px;font-size:.84rem;display:none}
+    .feedback.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#f87171;display:block}
+    .feedback.ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:var(--em);display:block}
 
-    .field-icon {
-      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
-      font-size: 1rem; color: var(--dim); pointer-events: none;
-    }
+    .divider{display:flex;align-items:center;gap:12px;margin:22px 0}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+    .divider span{font-size:.75rem;color:var(--dim)}
 
-    .input-wrap input {
-      width: 100%;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 13px 14px 13px 42px;
-      color: #fff; font-size: 0.95rem; font-family: inherit;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .input-wrap input:focus {
-      border-color: var(--emerald);
-      box-shadow: 0 0 0 3px rgba(16,185,129,0.12);
-    }
-
-    .password-toggle {
-      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-      background: none; border: none; color: var(--dim); font-size: 0.78rem;
-      cursor: pointer; font-family: inherit; padding: 4px 6px;
-    }
-
-    .password-toggle:hover { color: var(--emerald); }
-
-    /* ROLE SELECTOR */
-    .role-selector {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .role-option {
-      padding: 12px; border: 1px solid var(--border);
-      border-radius: 10px; cursor: pointer;
-      background: rgba(255,255,255,0.03);
-      transition: all 0.2s ease;
-      text-align: center;
-    }
-
-    .role-option:hover { border-color: rgba(16,185,129,0.3); }
-
-    .role-option.selected {
-      border-color: var(--emerald);
-      background: rgba(16,185,129,0.08);
-    }
-
-    .role-option .role-icon { font-size: 1.5rem; display: block; margin-bottom: 4px; }
-    .role-option .role-name { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
-    .role-option.selected .role-name { color: var(--emerald); }
-
-    /* SUBMIT BTN */
-    .login-submit {
-      width: 100%; padding: 14px;
-      background: linear-gradient(135deg, var(--emerald), var(--cyan));
-      border: none; border-radius: 10px;
-      color: #090c10; font-size: 1rem; font-weight: 800;
-      cursor: pointer; font-family: inherit;
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      transition: opacity 0.2s ease, transform 0.15s ease;
-      box-shadow: 0 4px 20px rgba(16,185,129,0.3);
-    }
-
-    .login-submit:hover { opacity: 0.92; transform: translateY(-1px); }
-    .login-submit:active { transform: translateY(0); }
-    .login-submit:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .login-feedback {
-      margin-top: 14px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      display: none;
-    }
-
-    .login-feedback.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #f87171; display: block; }
-    .login-feedback.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: var(--emerald); display: block; }
-
-    .login-divider {
-      display: flex; align-items: center; gap: 12px;
-      margin: 20px 0;
-    }
-
-    .login-divider::before, .login-divider::after {
-      content: ''; flex: 1; height: 1px; background: var(--border);
-    }
-
-    .login-divider span { font-size: 0.78rem; color: var(--dim); }
-
-    .demo-accounts {
-      display: flex; flex-direction: column; gap: 8px;
-    }
-
-    .demo-btn {
-      padding: 9px 12px;
-      background: rgba(255,255,255,0.03);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: var(--muted); font-size: 0.82rem; font-family: inherit;
-      cursor: pointer; text-align: left;
-      transition: all 0.2s ease;
-      display: flex; align-items: center; gap: 10px;
-    }
-
-    .demo-btn:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(6,182,212,0.06); }
-    .demo-btn .demo-role { font-size: 0.72rem; color: var(--dim); }
-
-    .login-footer-text {
-      margin-top: 28px;
-      text-align: center;
-      font-size: 0.78rem; color: var(--dim);
-    }
+    /* QUICK ACCESS */
+    .qa-btn{width:100%;padding:9px 12px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:.82rem;font-family:inherit;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;margin-bottom:8px;transition:all .2s}
+    .qa-btn:hover{border-color:var(--cy);background:rgba(6,182,212,.06)}
+    .qa-btn .qa-name{display:block;font-weight:700;color:#fff;font-size:.85rem}
+    .qa-btn .qa-sub{font-size:.72rem;color:var(--dim)}
 
     /* MOBILE */
-    @media (max-width: 768px) {
-      html, body { overflow: auto; }
-      .login-shell { grid-template-columns: 1fr; height: auto; min-height: 100vh; }
-      .login-visual { display: none; }
-      .login-card-wrap { padding: 32px 20px; justify-content: flex-start; }
-      .mobile-brand {
-        display: flex; align-items: center; gap: 12px;
-        margin-bottom: 32px;
-      }
-      .mobile-brand img { height: 36px; filter: drop-shadow(0 0 10px rgba(16,185,129,0.5)); }
-      .mobile-brand span { font-size: 1rem; font-weight: 800; letter-spacing: 0.05em; color: #fff; }
-    }
+    .mobile-brand{display:none;align-items:center;gap:12px;margin-bottom:28px}
+    .mobile-brand img{height:34px;filter:drop-shadow(0 0 10px rgba(16,185,129,.5))}
+    .mobile-brand span{font-size:.95rem;font-weight:900;letter-spacing:.05em;color:#fff}
 
-    @media (min-width: 769px) {
-      .mobile-brand { display: none; }
+    @media(max-width:768px){
+      html,body{overflow:auto}
+      .shell{grid-template-columns:1fr;height:auto;min-height:100vh}
+      .visual{display:none}
+      .card-wrap{padding:32px 20px;justify-content:flex-start}
+      .mobile-brand{display:flex}
     }
   </style>
 </head>
 <body>
-  <!-- PARTICLES BACKGROUND -->
-  <canvas id="sl-particles"></canvas>
+  <canvas id="cvs"></canvas>
 
-  <div class="login-shell">
-    <!-- LEFT: VISUAL PANEL -->
-    <aside class="login-visual" aria-hidden="true">
-      <div class="login-visual-bg"></div>
-      <div class="login-visual-overlay"></div>
-      <div class="login-visual-content">
-        <div class="login-brand">
+  <div class="shell">
+    <!-- LEFT VISUAL -->
+    <aside class="visual" aria-hidden="true">
+      <div class="vis-bg"></div>
+      <div class="vis-over"></div>
+      <div class="vis-body">
+        <div class="brand-logo" style="margin-bottom:40px;">
           <img src="assets/img/logo_transparent.png" alt="Suggestive Line"
                onerror="this.style.display='none'" />
         </div>
-
-        <div class="welcome-copy">
-          <p class="eyebrow">INTRANET PRIVADA DE BANDA</p>
-          <h1>Bienvenid@ a<br /><em>Suggestive Line</em></h1>
-          <p class="welcome-desc">Tu espacio exclusivo para gestionar canciones, stems de audio, cronogramas y el progreso de cada integrante de la banda.</p>
+        <p class="eyebrow">INTRANET PRIVADA DE BANDA</p>
+        <h1>Bienvenid@ a<br /><em>Suggestive Line</em></h1>
+        <p>Tu espacio privado para gestionar canciones, stems de audio, cronograma y el progreso de cada integrante.</p>
+        <div class="stats">
+          <div class="stat"><strong>3</strong><span>Canciones activas</span></div>
+          <div class="stat"><strong>15</strong><span>Stems de audio</span></div>
+          <div class="stat"><strong>4</strong><span>Integrantes</span></div>
         </div>
-
-        <div class="login-stats">
-          <div class="stat-pill">
-            <strong>3</strong>
-            <span>Canciones activas</span>
-          </div>
-          <div class="stat-pill">
-            <strong>15</strong>
-            <span>Stems de audio</span>
-          </div>
-          <div class="stat-pill">
-            <strong>3</strong>
-            <span>Integrantes</span>
-          </div>
-        </div>
-
-        <div class="visual-footer">
-          <span class="status-dot"></span>
-          Plataforma interna • Suggestive Line © 2026
+        <div class="vis-foot">
+          <span class="dot"></span>
+          Plataforma interna · Suggestive Line © 2026
         </div>
       </div>
     </aside>
 
-    <!-- RIGHT: LOGIN CARD -->
-    <main class="login-card-wrap">
-      <section class="login-card">
-
-        <!-- Mobile Logo -->
+    <!-- RIGHT LOGIN CARD -->
+    <main class="card-wrap">
+      <section class="card">
         <div class="mobile-brand">
-          <img src="assets/img/logo_transparent.png" alt="Suggestive Line"
+          <img src="assets/img/logo_transparent.png" alt="SL"
                onerror="this.style.display='none'" />
           <span>SUGGESTIVE LINE</span>
         </div>
 
-        <div class="login-heading">
-          <p class="eyebrow">ACCESO SEGURO</p>
-          <h2>Iniciar sesión</h2>
-          <p>Ingresa con tus credenciales de banda para acceder a tu panel personal.</p>
-        </div>
+        <p class="eyebrow">ACCESO SEGURO</p>
+        <h2>Iniciar sesión</h2>
+        <p class="subtitle">Ingresa con tus credenciales de banda para acceder a tu panel personal.</p>
 
-        <form id="loginForm" class="login-form" onsubmit="handleLogin(event)" autocomplete="on" novalidate>
-          <div class="field-group">
-            <label for="loginUser">Email de banda</label>
-            <div class="input-wrap">
-              <span class="field-icon" aria-hidden="true">✉</span>
-              <input id="loginUser" name="email" type="email"
+        <form id="loginForm" onsubmit="doLogin(event)" novalidate>
+          <div class="fg">
+            <label for="fEmail">Email de banda</label>
+            <div class="iw">
+              <span class="ico">✉</span>
+              <input id="fEmail" type="email" name="email"
                      autocomplete="username"
                      placeholder="tu@suggestiveline.com" required />
             </div>
           </div>
-
-          <div class="field-group">
-            <label for="loginPassword">Contraseña</label>
-            <div class="input-wrap">
-              <span class="field-icon" aria-hidden="true">🔑</span>
-              <input id="loginPassword" name="password" type="password"
+          <div class="fg">
+            <label for="fPass">Contraseña</label>
+            <div class="iw">
+              <span class="ico">🔑</span>
+              <input id="fPass" type="password" name="password"
                      autocomplete="current-password"
                      placeholder="Tu contraseña" required />
-              <button class="password-toggle" type="button" id="togglePwd"
-                      aria-label="Mostrar contraseña">Mostrar</button>
+              <button type="button" class="toggle-pwd" id="togglePwd">Ver</button>
             </div>
           </div>
 
-          <p class="login-feedback" id="loginFeedback" role="status" aria-live="polite"></p>
+          <div class="feedback" id="fb"></div>
 
-          <button class="login-submit" type="submit" id="btnLogin">
-            <span>Ingresar</span>
-            <span aria-hidden="true">→</span>
+          <button type="submit" class="submit-btn" id="btnSubmit">
+            <span>Ingresar</span><span aria-hidden="true">→</span>
           </button>
         </form>
 
-        <div class="login-divider"><span>accesos rápidos</span></div>
-
-        <div class="demo-accounts" id="demoAccounts">
-          <!-- populated by JS -->
-        </div>
-
-        <p class="login-footer-text">¿Problemas para ingresar? Contacta al administrador de banda.</p>
+        <div class="divider"><span>accesos rápidos</span></div>
+        <div id="qaList"></div>
       </section>
     </main>
   </div>
 
   <script>
-    // =============================================
-    // PARTICLES - adapted to Suggestive Line brand
-    // =============================================
-    (function () {
-      const canvas = document.getElementById('sl-particles');
-      const ctx = canvas.getContext('2d');
-      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      let w, h, items = [];
-
-      function resize() {
-        w = window.innerWidth; h = window.innerHeight;
-        canvas.width = w * dpr; canvas.height = h * dpr;
-        canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const count = w > 1400 ? 55 : w > 900 ? 38 : 22;
-        items = Array.from({ length: count }, () => ({
-          x: Math.random() * w, y: Math.random() * h,
-          s: 2 + Math.random() * 3,
-          vx: (Math.random() - 0.5) * 0.18,
-          vy: -(0.08 + Math.random() * 0.15),
-          p: Math.random() * Math.PI * 2,
-          type: Math.floor(Math.random() * 3) // 0=circle, 1=diamond, 2=cross
-        }));
-      }
-
-      // Colors from the band palette
-      const COLORS = [
-        { r: 16, g: 185, b: 129 },  // emerald
-        { r: 6, g: 182, b: 212 },   // cyan
-        { r: 139, g: 92, b: 246 },  // purple
-      ];
-
-      function draw(t) {
-        ctx.clearRect(0, 0, w, h);
-
-        for (let i = 0; i < items.length; i++) {
-          const a = items[i];
-          if (!reduce) { a.x += a.vx; a.y += a.vy; }
-          if (a.y < -20) a.y = h + 20;
-          if (a.x < -20) a.x = w + 20;
-          if (a.x > w + 20) a.x = -20;
-
-          const col = COLORS[i % COLORS.length];
-          const glow = 0.4 + Math.sin(t / 1200 + a.p) * 0.25;
-          ctx.fillStyle = `rgba(${col.r},${col.g},${col.b},${glow * 0.7})`;
-          ctx.shadowColor = `rgba(${col.r},${col.g},${col.b},0.5)`;
-          ctx.shadowBlur = 10;
-
-          ctx.beginPath();
-          if (a.type === 0) {
-            ctx.arc(a.x, a.y, a.s, 0, Math.PI * 2);
-          } else if (a.type === 1) {
-            ctx.moveTo(a.x, a.y - a.s * 1.5);
-            ctx.lineTo(a.x + a.s * 1.2, a.y);
-            ctx.lineTo(a.x, a.y + a.s * 1.5);
-            ctx.lineTo(a.x - a.s * 1.2, a.y);
-          } else {
-            ctx.arc(a.x, a.y, a.s * 0.6, 0, Math.PI * 2);
-          }
-          ctx.closePath();
-          ctx.fill();
-          ctx.shadowBlur = 0;
+  // ── PARTICLES ──────────────────────────────────────────────
+  (function(){
+    const c=document.getElementById('cvs');
+    const ctx=c.getContext('2d');
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    const COLS=[{r:16,g:185,b:129},{r:6,g:182,b:212},{r:139,g:92,b:246}];
+    let w,h,pts=[];
+    function resize(){
+      w=window.innerWidth;h=window.innerHeight;
+      c.width=w*dpr;c.height=h*dpr;
+      c.style.width=w+'px';c.style.height=h+'px';
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      const n=w>1200?50:w>768?32:20;
+      pts=Array.from({length:n},()=>({
+        x:Math.random()*w,y:Math.random()*h,
+        s:1.5+Math.random()*2.5,
+        vx:(Math.random()-.5)*.15,
+        vy:-(0.06+Math.random()*.12),
+        p:Math.random()*Math.PI*2,
+        ci:Math.floor(Math.random()*3)
+      }));
+    }
+    function frame(t){
+      ctx.clearRect(0,0,w,h);
+      pts.forEach(a=>{
+        a.x+=a.vx;a.y+=a.vy;
+        if(a.y<-20)a.y=h+20;
+        if(a.x<-20)a.x=w+20;
+        if(a.x>w+20)a.x=-20;
+        const col=COLS[a.ci];
+        const g=.35+Math.sin(t/1100+a.p)*.2;
+        ctx.fillStyle=`rgba(${col.r},${col.g},${col.b},${g*.8})`;
+        ctx.shadowColor=`rgba(${col.r},${col.g},${col.b},.4)`;
+        ctx.shadowBlur=8;
+        ctx.beginPath();ctx.arc(a.x,a.y,a.s,0,Math.PI*2);ctx.fill();
+        ctx.shadowBlur=0;
+      });
+      ctx.lineWidth=.4;
+      for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+        const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<140){
+          const col=COLS[pts[i].ci];
+          ctx.strokeStyle=`rgba(${col.r},${col.g},${col.b},${(1-d/140)*.1})`;
+          ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();
         }
-
-        // Draw connecting lines
-        ctx.lineWidth = 0.5;
-        for (let j = 0; j < items.length; j++) {
-          for (let k = j + 1; k < items.length; k++) {
-            const dx = items[j].x - items[k].x, dy = items[j].y - items[k].y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < 160) {
-              const alpha = (1 - dist / 160) * 0.12;
-              const col = COLORS[j % COLORS.length];
-              ctx.strokeStyle = `rgba(${col.r},${col.g},${col.b},${alpha})`;
-              ctx.beginPath();
-              ctx.moveTo(items[j].x, items[j].y);
-              ctx.lineTo(items[k].x, items[k].y);
-              ctx.stroke();
-            }
-          }
-        }
-        requestAnimationFrame(draw);
       }
+      requestAnimationFrame(frame);
+    }
+    resize();window.addEventListener('resize',resize);requestAnimationFrame(frame);
+  })();
 
-      resize();
-      window.addEventListener('resize', resize);
-      requestAnimationFrame(draw);
-    })();
+  // ── USER DATABASE ──────────────────────────────────────────
+  // Master list - always merged so new users are always available
+  const MASTER_USERS = [
+    { id:1, email:'peter@lisarstudio.cl', password:'lisar1234',
+      name:'Peter Pareja', role:'ADMIN', instrument:'Guitarrista / Fundador',
+      avatar:'🎸', active:true, createdAt:'2026-08-01',
+      bio:'Fundador y administrador de Suggestive Line. Guitarrista y productor.' },
+    { id:2, email:'peter@suggestiveline.com', password:'1234',
+      name:'Peter Pareja', role:'ADMIN', instrument:'Guitarrista / Fundador',
+      avatar:'🎸', active:true, createdAt:'2026-08-01',
+      bio:'Cuenta alternativa del fundador.' },
+    { id:3, email:'integrante2@suggestiveline.com', password:'1234',
+      name:'Carlos Bass', role:'BAJISTA', instrument:'Bajista',
+      avatar:'🎵', active:true, createdAt:'2026-08-01',
+      bio:'Bajista de Suggestive Line.' },
+    { id:4, email:'integrante3@suggestiveline.com', password:'1234',
+      name:'Maria Drums', role:'BATERISTA', instrument:'Baterista',
+      avatar:'🥁', active:true, createdAt:'2026-08-01',
+      bio:'Baterista de Suggestive Line.' }
+  ];
 
-    // =============================================
-    // USER DATABASE (localStorage-based)
-    // =============================================
-    const DEFAULT_USERS = [
-      {
-        id: 1, email: 'peter@suggestiveline.com', password: '1234',
-        name: 'Peter Pareja', role: 'ADMIN', instrument: 'Guitarrista / Fundador',
-        avatar: '🎸', active: true, createdAt: '2026-08-01',
-        bio: 'Fundador y administrador de Suggestive Line. Guitarrista principal y productor.'
-      },
-      {
-        id: 2, email: 'integrante2@suggestiveline.com', password: '1234',
-        name: 'Carlos Bass', role: 'BAJISTA', instrument: 'Bajista',
-        avatar: '🎵', active: true, createdAt: '2026-08-01',
-        bio: 'Bajista de Suggestive Line. Encargado de la sección rítmica grave.'
-      },
-      {
-        id: 3, email: 'integrante3@suggestiveline.com', password: '1234',
-        name: 'Maria Drums', role: 'BATERISTA', instrument: 'Baterista',
-        avatar: '🥁', active: true, createdAt: '2026-08-01',
-        bio: 'Baterista de Suggestive Line. Ritmo y energía del grupo.'
+  // Merge master with any extra users added via admin panel
+  function getUsers() {
+    let stored = [];
+    try { stored = JSON.parse(localStorage.getItem('sl_users')) || []; } catch(e){}
+    // Ensure all master users exist (don't override if already present with same id)
+    const map = {};
+    stored.forEach(u => map[u.id] = u);
+    MASTER_USERS.forEach(u => {
+      if (!map[u.id]) map[u.id] = u;
+      else {
+        // Always keep master password & email in sync for master accounts
+        if (u.id <= 2) { map[u.id].password = u.password; map[u.id].email = u.email; }
       }
-    ];
-
-    function getUsers() {
-      return JSON.parse(localStorage.getItem('sl_users')) || DEFAULT_USERS;
-    }
-
-    function setUsers(users) {
-      localStorage.setItem('sl_users', JSON.stringify(users));
-    }
-
-    // Pre-populate if empty
-    if (!localStorage.getItem('sl_users')) setUsers(DEFAULT_USERS);
-
-    // =============================================
-    // RENDER DEMO QUICK ACCESS
-    // =============================================
-    function renderDemoAccounts() {
-      const users = getUsers().filter(u => u.active);
-      const container = document.getElementById('demoAccounts');
-      const roleColors = { ADMIN: '#10b981', BAJISTA: '#06b6d4', BATERISTA: '#8b5cf6' };
-      container.innerHTML = users.map(u => `
-        <button class="demo-btn" onclick="quickLogin('${u.email}','${u.password}')">
-          <span style="font-size:1.2rem;">${u.avatar}</span>
-          <div>
-            <strong style="display:block; color:#fff; font-size:0.85rem;">${u.name}</strong>
-            <span class="demo-role" style="color:${roleColors[u.role] || '#9ca3af'};">${u.instrument} • ${u.email}</span>
-          </div>
-        </button>`).join('');
-    }
-
-    function quickLogin(email, password) {
-      document.getElementById('loginUser').value = email;
-      document.getElementById('loginPassword').value = password;
-      handleLogin(null, email, password);
-    }
-
-    // =============================================
-    // LOGIN HANDLER
-    // =============================================
-    function handleLogin(e, forceEmail, forcePass) {
-      if (e) e.preventDefault();
-      const email = forceEmail || document.getElementById('loginUser').value.trim().toLowerCase();
-      const password = forcePass || document.getElementById('loginPassword').value;
-      const feedback = document.getElementById('loginFeedback');
-      const btn = document.getElementById('btnLogin');
-
-      feedback.className = 'login-feedback';
-      feedback.textContent = '';
-
-      const users = getUsers();
-      const user = users.find(u =>
-        u.email.toLowerCase() === email && u.password === password && u.active
-      );
-
-      if (!user) {
-        feedback.className = 'login-feedback error';
-        feedback.textContent = '❌ Credenciales incorrectas o cuenta desactivada. Verifica e intenta de nuevo.';
-        document.getElementById('loginPassword').value = '';
-        return;
-      }
-
-      // Save session and redirect
-      feedback.className = 'login-feedback success';
-      feedback.textContent = `✅ Bienvenid@ ${user.name}. Ingresando a tu panel...`;
-      btn.disabled = true;
-
-      localStorage.setItem('sl_session', JSON.stringify({ id: user.id, email: user.email, name: user.name, role: user.role, instrument: user.instrument, avatar: user.avatar, bio: user.bio }));
-
-      setTimeout(() => { window.location.href = 'dashboard.html'; }, 800);
-    }
-
-    // Password toggle
-    document.getElementById('togglePwd').addEventListener('click', function () {
-      const input = document.getElementById('loginPassword');
-      const show = input.type === 'password';
-      input.type = show ? 'text' : 'password';
-      this.textContent = show ? 'Ocultar' : 'Mostrar';
     });
+    return Object.values(map).sort((a,b) => a.id - b.id);
+  }
 
-    // Render on load
-    renderDemoAccounts();
+  function setUsers(users) {
+    localStorage.setItem('sl_users', JSON.stringify(users));
+  }
+
+  // Init users
+  setUsers(getUsers());
+
+  // ── QUICK ACCESS BUTTONS ───────────────────────────────────
+  const ROLE_COLORS = {
+    ADMIN:'#f59e0b', GUITARRISTA:'#10b981', BAJISTA:'#06b6d4',
+    BATERISTA:'#8b5cf6', TECLISTA:'#ec4899', VOCALISTA:'#f97316', PRODUCTOR:'#64748b'
+  };
+
+  function renderQuickAccess() {
+    const users = getUsers().filter(u => u.active);
+    const container = document.getElementById('qaList');
+    // Show only key accounts for quick access (deduplicate by email)
+    const shown = new Set();
+    container.innerHTML = users.filter(u => {
+      if (shown.has(u.email)) return false;
+      shown.add(u.email); return true;
+    }).map(u => {
+      const c = ROLE_COLORS[u.role] || '#9ca3af';
+      return `<button type="button" class="qa-btn" onclick="quickFill('${u.email}','${u.password}')">
+        <span style="font-size:1.3rem;">${u.avatar}</span>
+        <div>
+          <span class="qa-name">${u.name}</span>
+          <span class="qa-sub" style="color:${c};">${u.instrument} · ${u.email}</span>
+        </div>
+      </button>`;
+    }).join('');
+  }
+
+  function quickFill(email, pass) {
+    document.getElementById('fEmail').value = email;
+    document.getElementById('fPass').value = pass;
+    doLogin(null, email, pass);
+  }
+
+  // ── LOGIN LOGIC ────────────────────────────────────────────
+  function doLogin(e, forceEmail, forcePass) {
+    if (e) e.preventDefault();
+    const email  = (forceEmail || document.getElementById('fEmail').value).trim().toLowerCase();
+    const pass   = forcePass  || document.getElementById('fPass').value;
+    const fb     = document.getElementById('fb');
+    const btn    = document.getElementById('btnSubmit');
+
+    fb.className = 'feedback';
+    fb.textContent = '';
+
+    if (!email || !pass) {
+      fb.className = 'feedback err';
+      fb.textContent = '⚠️ Completa email y contraseña.';
+      return;
+    }
+
+    const users = getUsers();
+    const user  = users.find(u =>
+      u.email.toLowerCase() === email && u.password === pass && u.active !== false
+    );
+
+    if (!user) {
+      fb.className = 'feedback err';
+      fb.textContent = '❌ Credenciales incorrectas o cuenta inactiva.';
+      document.getElementById('fPass').value = '';
+      return;
+    }
+
+    // Save session
+    const session = {
+      id: user.id, email: user.email, name: user.name,
+      role: user.role, instrument: user.instrument,
+      avatar: user.avatar, bio: user.bio || ''
+    };
+    localStorage.setItem('sl_session', JSON.stringify(session));
+
+    fb.className = 'feedback ok';
+    fb.textContent = `✅ Bienvenid@ ${user.name.split(' ')[0]}. Cargando tu panel...`;
+    btn.disabled = true;
+
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 700);
+  }
+
+  // Password toggle
+  document.getElementById('togglePwd').addEventListener('click', function(){
+    const i = document.getElementById('fPass');
+    const show = i.type === 'password';
+    i.type = show ? 'text' : 'password';
+    this.textContent = show ? 'Ocultar' : 'Ver';
+  });
+
+  // ── GUARD: redirect if already logged in ──────────────────
+  (function(){
+    const s = localStorage.getItem('sl_session');
+    if (s) {
+      try {
+        const parsed = JSON.parse(s);
+        if (parsed && parsed.id) {
+          window.location.href = 'dashboard.html';
+        }
+      } catch(e) { localStorage.removeItem('sl_session'); }
+    }
+  })();
+
+  renderQuickAccess();
   </script>
 </body>
 </html>

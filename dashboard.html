@@ -464,13 +464,7 @@
     // =============================================
     //  DATA STORE
     // =============================================
-    const DEFAULT_USERS = [
-      { id:1, email:'peter@suggestiveline.com', password:'1234', name:'Peter Pareja', role:'ADMIN', instrument:'Guitarrista / Fundador', avatar:'🎸', active:true, createdAt:'2026-08-01', bio:'Fundador y administrador de Suggestive Line. Guitarrista principal y productor.' },
-      { id:2, email:'integrante2@suggestiveline.com', password:'1234', name:'Carlos Bass', role:'BAJISTA', instrument:'Bajista', avatar:'🎵', active:true, createdAt:'2026-08-01', bio:'Bajista de Suggestive Line. Encargado de la sección rítmica grave.' },
-      { id:3, email:'integrante3@suggestiveline.com', password:'1234', name:'Maria Drums', role:'BATERISTA', instrument:'Baterista', avatar:'🥁', active:true, createdAt:'2026-08-01', bio:'Baterista de Suggestive Line. Ritmo y energía del grupo.' }
-    ];
-
-    if (!localStorage.getItem('sl_users')) localStorage.setItem('sl_users', JSON.stringify(DEFAULT_USERS));
+    // DEFAULT_USERS removed - now handled by MASTER_USERS + getMergedUsers() below
 
     const DEFAULT_SONGS = [
       {id:1, title:'Hold Me Close in the Hurricane', state:'En Ensayo', bpm:124, key:'Am', desc:'Tema principal del nuevo álbum de Suggestive Line.'},
@@ -515,9 +509,41 @@
       {id:3,type:'Grabación',title:'Sesión de Grabación de Guitarras',date:'2026-09-12',time:'15:00 hrs',loc:'Estudio Principal',desc:'Grabación de tomas definitivas.',creator:'Peter Pareja'}
     ];
 
+    // Master user list - always includes peter@lisarstudio.cl
+    const MASTER_USERS = [
+      { id:1, email:'peter@lisarstudio.cl', password:'lisar1234',
+        name:'Peter Pareja', role:'ADMIN', instrument:'Guitarrista / Fundador',
+        avatar:'🎸', active:true, createdAt:'2026-08-01',
+        bio:'Fundador y administrador de Suggestive Line.' },
+      { id:2, email:'peter@suggestiveline.com', password:'1234',
+        name:'Peter Pareja', role:'ADMIN', instrument:'Guitarrista / Fundador',
+        avatar:'🎸', active:true, createdAt:'2026-08-01',
+        bio:'Cuenta alternativa del fundador.' },
+      { id:3, email:'integrante2@suggestiveline.com', password:'1234',
+        name:'Carlos Bass', role:'BAJISTA', instrument:'Bajista',
+        avatar:'🎵', active:true, createdAt:'2026-08-01', bio:'Bajista de Suggestive Line.' },
+      { id:4, email:'integrante3@suggestiveline.com', password:'1234',
+        name:'Maria Drums', role:'BATERISTA', instrument:'Baterista',
+        avatar:'🥁', active:true, createdAt:'2026-08-01', bio:'Baterista de Suggestive Line.' }
+    ];
+
+    function getMergedUsers() {
+      let stored = [];
+      try { stored = JSON.parse(localStorage.getItem('sl_users')) || []; } catch(e) {}
+      const map = {};
+      stored.forEach(u => map[u.id] = u);
+      MASTER_USERS.forEach(u => {
+        if (!map[u.id]) map[u.id] = u;
+        else if (u.id <= 2) { map[u.id].password = u.password; map[u.id].email = u.email; }
+      });
+      const result = Object.values(map).sort((a,b) => a.id - b.id);
+      localStorage.setItem('sl_users', JSON.stringify(result));
+      return result;
+    }
+
     // Persistence helpers
     const DB = {
-      users: () => JSON.parse(localStorage.getItem('sl_users')) || DEFAULT_USERS,
+      users: getMergedUsers,
       setUsers: u => localStorage.setItem('sl_users', JSON.stringify(u)),
       songs: () => JSON.parse(localStorage.getItem('sl_songs')) || DEFAULT_SONGS,
       setSongs: s => localStorage.setItem('sl_songs', JSON.stringify(s)),
@@ -531,10 +557,14 @@
     };
 
     // =============================================
-    //  SESSION
+    //  SESSION GUARD - must run before anything else
     // =============================================
-    const session = JSON.parse(localStorage.getItem('sl_session'));
-    if (!session) { window.location.href = 'login.html'; }
+    let session;
+    try { session = JSON.parse(localStorage.getItem('sl_session')); } catch(e) { session = null; }
+    if (!session || !session.id) {
+      window.location.replace('login.html');
+      throw new Error('No session');
+    }
 
     const ROLE_COLORS = { ADMIN:'#f59e0b', GUITARRISTA:'#10b981', BAJISTA:'#06b6d4', BATERISTA:'#8b5cf6', TECLISTA:'#ec4899', VOCALISTA:'#f97316', PRODUCTOR:'#64748b' };
     const ROLE_LABELS = { ADMIN:'Administrador', GUITARRISTA:'Guitarrista', BAJISTA:'Bajista', BATERISTA:'Baterista', TECLISTA:'Teclista', VOCALISTA:'Vocalista', PRODUCTOR:'Productor' };
