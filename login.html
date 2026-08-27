@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#090c10" />
+  <title>Suggestive Line | Intranet Privada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --emerald: #10b981;
+      --cyan: #06b6d4;
+      --purple: #8b5cf6;
+      --pink: #ec4899;
+      --bg: #090c10;
+      --bg-card: rgba(15, 23, 35, 0.9);
+      --border: rgba(255,255,255,0.08);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --dim: #6b7280;
+    }
+
+    html, body { height: 100%; background: var(--bg); font-family: 'Inter', system-ui, sans-serif; color: var(--text); overflow: hidden; }
+
+    /* PARTICLE CANVAS */
+    #sl-particles {
+      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+    }
+
+    /* LOGIN SHELL */
+    .login-shell {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      height: 100vh;
+    }
+
+    /* LEFT PANEL */
+    .login-visual {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      border-right: 1px solid var(--border);
+    }
+
+    .login-visual-bg {
+      position: absolute; inset: 0;
+      background-image: url('assets/img/hero_band.jpg');
+      background-size: cover; background-position: center;
+      filter: brightness(0.2) saturate(0.6);
+      z-index: 0;
+    }
+
+    .login-visual-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(9,12,16,0.85) 0%, rgba(16,185,129,0.08) 50%, rgba(9,12,16,0.9) 100%);
+      z-index: 1;
+    }
+
+    .login-visual-content {
+      position: relative; z-index: 2;
+      padding: 48px;
+      display: flex; flex-direction: column; gap: 32px;
+      max-width: 480px;
+    }
+
+    .login-brand {
+      display: flex; align-items: center; gap: 14px;
+    }
+
+    .login-brand img {
+      height: 52px;
+      filter: drop-shadow(0 0 16px rgba(16,185,129,0.6));
+    }
+
+    .welcome-copy .eyebrow {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em;
+      color: var(--emerald); text-transform: uppercase; margin-bottom: 12px;
+    }
+
+    .welcome-copy h1 {
+      font-size: clamp(2rem, 3vw, 2.8rem);
+      font-weight: 900; line-height: 1.1;
+      letter-spacing: -0.04em;
+      color: #fff;
+    }
+
+    .welcome-copy h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .welcome-copy .welcome-desc {
+      margin-top: 16px;
+      color: var(--muted); font-size: 0.95rem; line-height: 1.6;
+    }
+
+    .login-stats {
+      display: flex; gap: 24px;
+    }
+
+    .stat-pill {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+    }
+
+    .stat-pill strong { display: block; font-size: 1.3rem; font-weight: 800; color: var(--emerald); }
+    .stat-pill span { font-size: 0.78rem; color: var(--muted); }
+
+    .visual-footer {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.8rem; color: var(--dim);
+    }
+
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.3)} }
+
+    /* RIGHT PANEL */
+    .login-card-wrap {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 32px 24px;
+      overflow-y: auto;
+    }
+
+    .login-card {
+      width: 100%; max-width: 420px;
+    }
+
+    .login-heading { margin-bottom: 32px; }
+
+    .login-heading .eyebrow {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em;
+      color: var(--cyan); text-transform: uppercase; margin-bottom: 10px;
+    }
+
+    .login-heading h2 {
+      font-size: 1.9rem; font-weight: 900; color: #fff;
+      letter-spacing: -0.03em; margin-bottom: 6px;
+    }
+
+    .login-heading p { color: var(--muted); font-size: 0.9rem; }
+
+    /* FORM */
+    .field-group { margin-bottom: 18px; }
+
+    .field-group label {
+      display: block; font-size: 0.82rem; font-weight: 600;
+      color: var(--muted); margin-bottom: 8px;
+    }
+
+    .input-wrap { position: relative; }
+
+    .field-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 1rem; color: var(--dim); pointer-events: none;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px 13px 42px;
+      color: #fff; font-size: 0.95rem; font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.12);
+    }
+
+    .password-toggle {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--dim); font-size: 0.78rem;
+      cursor: pointer; font-family: inherit; padding: 4px 6px;
+    }
+
+    .password-toggle:hover { color: var(--emerald); }
+
+    /* ROLE SELECTOR */
+    .role-selector {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .role-option {
+      padding: 12px; border: 1px solid var(--border);
+      border-radius: 10px; cursor: pointer;
+      background: rgba(255,255,255,0.03);
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .role-option:hover { border-color: rgba(16,185,129,0.3); }
+
+    .role-option.selected {
+      border-color: var(--emerald);
+      background: rgba(16,185,129,0.08);
+    }
+
+    .role-option .role-icon { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+    .role-option .role-name { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+    .role-option.selected .role-name { color: var(--emerald); }
+
+    /* SUBMIT BTN */
+    .login-submit {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      border: none; border-radius: 10px;
+      color: #090c10; font-size: 1rem; font-weight: 800;
+      cursor: pointer; font-family: inherit;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+      box-shadow: 0 4px 20px rgba(16,185,129,0.3);
+    }
+
+    .login-submit:hover { opacity: 0.92; transform: translateY(-1px); }
+    .login-submit:active { transform: translateY(0); }
+    .login-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .login-feedback {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .login-feedback.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #f87171; display: block; }
+    .login-feedback.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: var(--emerald); display: block; }
+
+    .login-divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 20px 0;
+    }
+
+    .login-divider::before, .login-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    .login-divider span { font-size: 0.78rem; color: var(--dim); }
+
+    .demo-accounts {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .demo-btn {
+      padding: 9px 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted); font-size: 0.82rem; font-family: inherit;
+      cursor: pointer; text-align: left;
+      transition: all 0.2s ease;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .demo-btn:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(6,182,212,0.06); }
+    .demo-btn .demo-role { font-size: 0.72rem; color: var(--dim); }
+
+    .login-footer-text {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.78rem; color: var(--dim);
+    }
+
+    /* MOBILE */
+    @media (max-width: 768px) {
+      html, body { overflow: auto; }
+      .login-shell { grid-template-columns: 1fr; height: auto; min-height: 100vh; }
+      .login-visual { display: none; }
+      .login-card-wrap { padding: 32px 20px; justify-content: flex-start; }
+      .mobile-brand {
+        display: flex; align-items: center; gap: 12px;
+        margin-bottom: 32px;
+      }
+      .mobile-brand img { height: 36px; filter: drop-shadow(0 0 10px rgba(16,185,129,0.5)); }
+      .mobile-brand span { font-size: 1rem; font-weight: 800; letter-spacing: 0.05em; color: #fff; }
+    }
+
+    @media (min-width: 769px) {
+      .mobile-brand { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- PARTICLES BACKGROUND -->
+  <canvas id="sl-particles"></canvas>
+
+  <div class="login-shell">
+    <!-- LEFT: VISUAL PANEL -->
+    <aside class="login-visual" aria-hidden="true">
+      <div class="login-visual-bg"></div>
+      <div class="login-visual-overlay"></div>
+      <div class="login-visual-content">
+        <div class="login-brand">
+          <img src="assets/img/logo_transparent.png" alt="Suggestive Line"
+               onerror="this.style.display='none'" />
+        </div>
+
+        <div class="welcome-copy">
+          <p class="eyebrow">INTRANET PRIVADA DE BANDA</p>
+          <h1>Bienvenid@ a<br /><em>Suggestive Line</em></h1>
+          <p class="welcome-desc">Tu espacio exclusivo para gestionar canciones, stems de audio, cronogramas y el progreso de cada integrante de la banda.</p>
+        </div>
+
+        <div class="login-stats">
+          <div class="stat-pill">
+            <strong>3</strong>
+            <span>Canciones activas</span>
+          </div>
+          <div class="stat-pill">
+            <strong>15</strong>
+            <span>Stems de audio</span>
+          </div>
+          <div class="stat-pill">
+            <strong>3</strong>
+            <span>Integrantes</span>
+          </div>
+        </div>
+
+        <div class="visual-footer">
+          <span class="status-dot"></span>
+          Plataforma interna • Suggestive Line © 2026
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT: LOGIN CARD -->
+    <main class="login-card-wrap">
+      <section class="login-card">
+
+        <!-- Mobile Logo -->
+        <div class="mobile-brand">
+          <img src="assets/img/logo_transparent.png" alt="Suggestive Line"
+               onerror="this.style.display='none'" />
+          <span>SUGGESTIVE LINE</span>
+        </div>
+
+        <div class="login-heading">
+          <p class="eyebrow">ACCESO SEGURO</p>
+          <h2>Iniciar sesión</h2>
+          <p>Ingresa con tus credenciales de banda para acceder a tu panel personal.</p>
+        </div>
+
+        <form id="loginForm" class="login-form" onsubmit="handleLogin(event)" autocomplete="on" novalidate>
+          <div class="field-group">
+            <label for="loginUser">Email de banda</label>
+            <div class="input-wrap">
+              <span class="field-icon" aria-hidden="true">✉</span>
+              <input id="loginUser" name="email" type="email"
+                     autocomplete="username"
+                     placeholder="tu@suggestiveline.com" required />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="loginPassword">Contraseña</label>
+            <div class="input-wrap">
+              <span class="field-icon" aria-hidden="true">🔑</span>
+              <input id="loginPassword" name="password" type="password"
+                     autocomplete="current-password"
+                     placeholder="Tu contraseña" required />
+              <button class="password-toggle" type="button" id="togglePwd"
+                      aria-label="Mostrar contraseña">Mostrar</button>
+            </div>
+          </div>
+
+          <p class="login-feedback" id="loginFeedback" role="status" aria-live="polite"></p>
+
+          <button class="login-submit" type="submit" id="btnLogin">
+            <span>Ingresar</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <div class="login-divider"><span>accesos rápidos</span></div>
+
+        <div class="demo-accounts" id="demoAccounts">
+          <!-- populated by JS -->
+        </div>
+
+        <p class="login-footer-text">¿Problemas para ingresar? Contacta al administrador de banda.</p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =============================================
+    // PARTICLES - adapted to Suggestive Line brand
+    // =============================================
+    (function () {
+      const canvas = document.getElementById('sl-particles');
+      const ctx = canvas.getContext('2d');
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let w, h, items = [];
+
+      function resize() {
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const count = w > 1400 ? 55 : w > 900 ? 38 : 22;
+        items = Array.from({ length: count }, () => ({
+          x: Math.random() * w, y: Math.random() * h,
+          s: 2 + Math.random() * 3,
+          vx: (Math.random() - 0.5) * 0.18,
+          vy: -(0.08 + Math.random() * 0.15),
+          p: Math.random() * Math.PI * 2,
+          type: Math.floor(Math.random() * 3) // 0=circle, 1=diamond, 2=cross
+        }));
+      }
+
+      // Colors from the band palette
+      const COLORS = [
+        { r: 16, g: 185, b: 129 },  // emerald
+        { r: 6, g: 182, b: 212 },   // cyan
+        { r: 139, g: 92, b: 246 },  // purple
+      ];
+
+      function draw(t) {
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < items.length; i++) {
+          const a = items[i];
+          if (!reduce) { a.x += a.vx; a.y += a.vy; }
+          if (a.y < -20) a.y = h + 20;
+          if (a.x < -20) a.x = w + 20;
+          if (a.x > w + 20) a.x = -20;
+
+          const col = COLORS[i % COLORS.length];
+          const glow = 0.4 + Math.sin(t / 1200 + a.p) * 0.25;
+          ctx.fillStyle = `rgba(${col.r},${col.g},${col.b},${glow * 0.7})`;
+          ctx.shadowColor = `rgba(${col.r},${col.g},${col.b},0.5)`;
+          ctx.shadowBlur = 10;
+
+          ctx.beginPath();
+          if (a.type === 0) {
+            ctx.arc(a.x, a.y, a.s, 0, Math.PI * 2);
+          } else if (a.type === 1) {
+            ctx.moveTo(a.x, a.y - a.s * 1.5);
+            ctx.lineTo(a.x + a.s * 1.2, a.y);
+            ctx.lineTo(a.x, a.y + a.s * 1.5);
+            ctx.lineTo(a.x - a.s * 1.2, a.y);
+          } else {
+            ctx.arc(a.x, a.y, a.s * 0.6, 0, Math.PI * 2);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+
+        // Draw connecting lines
+        ctx.lineWidth = 0.5;
+        for (let j = 0; j < items.length; j++) {
+          for (let k = j + 1; k < items.length; k++) {
+            const dx = items[j].x - items[k].x, dy = items[j].y - items[k].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 160) {
+              const alpha = (1 - dist / 160) * 0.12;
+              const col = COLORS[j % COLORS.length];
+              ctx.strokeStyle = `rgba(${col.r},${col.g},${col.b},${alpha})`;
+              ctx.beginPath();
+              ctx.moveTo(items[j].x, items[j].y);
+              ctx.lineTo(items[k].x, items[k].y);
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+      requestAnimationFrame(draw);
+    })();
+
+    // =============================================
+    // USER DATABASE (localStorage-based)
+    // =============================================
+    const DEFAULT_USERS = [
+      {
+        id: 1, email: 'peter@suggestiveline.com', password: '1234',
+        name: 'Peter Pareja', role: 'ADMIN', instrument: 'Guitarrista / Fundador',
+        avatar: '🎸', active: true, createdAt: '2026-08-01',
+        bio: 'Fundador y administrador de Suggestive Line. Guitarrista principal y productor.'
+      },
+      {
+        id: 2, email: 'integrante2@suggestiveline.com', password: '1234',
+        name: 'Carlos Bass', role: 'BAJISTA', instrument: 'Bajista',
+        avatar: '🎵', active: true, createdAt: '2026-08-01',
+        bio: 'Bajista de Suggestive Line. Encargado de la sección rítmica grave.'
+      },
+      {
+        id: 3, email: 'integrante3@suggestiveline.com', password: '1234',
+        name: 'Maria Drums', role: 'BATERISTA', instrument: 'Baterista',
+        avatar: '🥁', active: true, createdAt: '2026-08-01',
+        bio: 'Baterista de Suggestive Line. Ritmo y energía del grupo.'
+      }
+    ];
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem('sl_users')) || DEFAULT_USERS;
+    }
+
+    function setUsers(users) {
+      localStorage.setItem('sl_users', JSON.stringify(users));
+    }
+
+    // Pre-populate if empty
+    if (!localStorage.getItem('sl_users')) setUsers(DEFAULT_USERS);
+
+    // =============================================
+    // RENDER DEMO QUICK ACCESS
+    // =============================================
+    function renderDemoAccounts() {
+      const users = getUsers().filter(u => u.active);
+      const container = document.getElementById('demoAccounts');
+      const roleColors = { ADMIN: '#10b981', BAJISTA: '#06b6d4', BATERISTA: '#8b5cf6' };
+      container.innerHTML = users.map(u => `
+        <button class="demo-btn" onclick="quickLogin('${u.email}','${u.password}')">
+          <span style="font-size:1.2rem;">${u.avatar}</span>
+          <div>
+            <strong style="display:block; color:#fff; font-size:0.85rem;">${u.name}</strong>
+            <span class="demo-role" style="color:${roleColors[u.role] || '#9ca3af'};">${u.instrument} • ${u.email}</span>
+          </div>
+        </button>`).join('');
+    }
+
+    function quickLogin(email, password) {
+      document.getElementById('loginUser').value = email;
+      document.getElementById('loginPassword').value = password;
+      handleLogin(null, email, password);
+    }
+
+    // =============================================
+    // LOGIN HANDLER
+    // =============================================
+    function handleLogin(e, forceEmail, forcePass) {
+      if (e) e.preventDefault();
+      const email = forceEmail || document.getElementById('loginUser').value.trim().toLowerCase();
+      const password = forcePass || document.getElementById('loginPassword').value;
+      const feedback = document.getElementById('loginFeedback');
+      const btn = document.getElementById('btnLogin');
+
+      feedback.className = 'login-feedback';
+      feedback.textContent = '';
+
+      const users = getUsers();
+      const user = users.find(u =>
+        u.email.toLowerCase() === email && u.password === password && u.active
+      );
+
+      if (!user) {
+        feedback.className = 'login-feedback error';
+        feedback.textContent = '❌ Credenciales incorrectas o cuenta desactivada. Verifica e intenta de nuevo.';
+        document.getElementById('loginPassword').value = '';
+        return;
+      }
+
+      // Save session and redirect
+      feedback.className = 'login-feedback success';
+      feedback.textContent = `✅ Bienvenid@ ${user.name}. Ingresando a tu panel...`;
+      btn.disabled = true;
+
+      localStorage.setItem('sl_session', JSON.stringify({ id: user.id, email: user.email, name: user.name, role: user.role, instrument: user.instrument, avatar: user.avatar, bio: user.bio }));
+
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 800);
+    }
+
+    // Password toggle
+    document.getElementById('togglePwd').addEventListener('click', function () {
+      const input = document.getElementById('loginPassword');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      this.textContent = show ? 'Ocultar' : 'Mostrar';
+    });
+
+    // Render on load
+    renderDemoAccounts();
+  </script>
+</body>
+</html>

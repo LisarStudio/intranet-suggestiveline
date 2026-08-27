@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Suggestive Line | Panel de Banda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --emerald: #10b981; --cyan: #06b6d4; --purple: #8b5cf6;
+      --pink: #ec4899; --amber: #f59e0b;
+      --bg: #090c10; --bg-card: rgba(15,23,35,0.85);
+      --bg-card-hover: rgba(22,34,52,0.95);
+      --border: rgba(255,255,255,0.08);
+      --text: #f3f4f6; --muted: #9ca3af; --dim: #6b7280;
+      --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px;
+      --shadow: 0 10px 40px -8px rgba(0,0,0,0.6);
+    }
+
+    html, body { background: var(--bg); font-family: 'Inter', system-ui, sans-serif; color: var(--text); min-height: 100vh; }
+
+    /* PARTICLES */
+    #sl-particles {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      width: 100%; height: 100%;
+    }
+
+    /* HEADER */
+    .sl-header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(9,12,16,0.95);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sl-header-inner {
+      max-width: 1340px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 72px; padding: 0 24px; gap: 20px;
+    }
+
+    .sl-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .sl-logo img { height: 36px; filter: drop-shadow(0 0 10px rgba(16,185,129,0.4)); }
+
+    .sl-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .sl-nav-link {
+      padding: 7px 13px; border-radius: var(--radius-sm);
+      font-size: 0.88rem; font-weight: 600; color: var(--muted);
+      text-decoration: none; cursor: pointer;
+      border: none; background: none; font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .sl-nav-link:hover, .sl-nav-link.active {
+      color: var(--emerald); background: rgba(16,185,129,0.1);
+    }
+
+    .sl-nav-link.admin-only { color: var(--amber); }
+    .sl-nav-link.admin-only:hover, .sl-nav-link.admin-only.active { background: rgba(245,158,11,0.1); color: var(--amber); }
+
+    .sl-header-right { display: flex; align-items: center; gap: 12px; }
+
+    .user-chip {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 14px 6px 8px;
+    }
+
+    .user-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+
+    .user-info strong { display: block; font-size: 0.84rem; color: #fff; line-height: 1.2; }
+    .user-info span { font-size: 0.72rem; color: var(--dim); }
+
+    .sl-btn-logout {
+      padding: 7px 14px; background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.25); border-radius: var(--radius-sm);
+      color: #f87171; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .sl-btn-logout:hover { background: rgba(239,68,68,0.2); }
+
+    .sl-hamburger {
+      display: none; background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      color: #fff; font-size: 1.3rem; padding: 6px 10px; cursor: pointer;
+    }
+
+    .sl-mobile-drawer {
+      display: none; flex-direction: column;
+      background: #0d121c; border-bottom: 1px solid var(--border);
+      padding: 12px 20px 16px; gap: 6px;
+    }
+
+    .sl-mobile-drawer.open { display: flex; }
+
+    /* MAIN CONTENT */
+    .sl-main { position: relative; z-index: 1; max-width: 1340px; margin: 0 auto; padding: 28px 24px; }
+
+    /* CARDS */
+    .sl-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s;
+    }
+
+    .sl-card:hover { border-color: rgba(16,185,129,0.2); }
+
+    /* PAGE HEADER */
+    .sl-page-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 28px; flex-wrap: wrap; gap: 16px;
+    }
+
+    .sl-page-title { font-size: clamp(1.5rem,2.5vw,2rem); font-weight: 900; letter-spacing: -0.03em; color: #fff; }
+    .sl-page-sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+    /* GRIDS */
+    .g3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 20px; }
+    .g2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px,1fr)); gap: 20px; }
+    .g4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 16px; }
+
+    /* PROGRESS */
+    .prog-wrap { margin: 14px 0; }
+    .prog-head { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    .prog-track { height: 10px; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden; }
+    .prog-bar { height: 100%; background: linear-gradient(90deg,var(--cyan),var(--emerald),var(--purple)); border-radius: 999px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); box-shadow: 0 0 10px rgba(16,185,129,0.3); }
+    .prog-slider { width:100%; -webkit-appearance:none; background:transparent; outline:none; cursor:pointer; padding:10px 0; }
+    .prog-slider::-webkit-slider-runnable-track { height:10px; background:rgba(255,255,255,0.1); border-radius:999px; }
+    .prog-slider::-webkit-slider-thumb { -webkit-appearance:none; height:24px; width:24px; border-radius:50%; background:var(--emerald); margin-top:-7px; box-shadow:0 0 12px var(--emerald); }
+
+    /* BADGES */
+    .badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; }
+    .badge-green { background:rgba(16,185,129,0.15); color:#34d399; border:1px solid rgba(16,185,129,0.3); }
+    .badge-cyan { background:rgba(6,182,212,0.15); color:#22d3ee; border:1px solid rgba(6,182,212,0.3); }
+    .badge-purple { background:rgba(139,92,246,0.15); color:#c084fc; border:1px solid rgba(139,92,246,0.3); }
+    .badge-amber { background:rgba(245,158,11,0.15); color:#fbbf24; border:1px solid rgba(245,158,11,0.3); }
+    .badge-red { background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.3); }
+
+    /* BUTTONS */
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:9px 16px; border-radius:var(--radius-sm); font-size:0.86rem; font-weight:600; border:none; cursor:pointer; font-family:inherit; transition:all 0.2s ease; text-decoration:none; white-space:nowrap; }
+    .btn-primary { background:linear-gradient(135deg,var(--emerald),var(--cyan)); color:#090c10 !important; font-weight:700; box-shadow:0 4px 14px rgba(16,185,129,0.25); }
+    .btn-primary:hover { opacity:0.9; transform:translateY(-1px); }
+    .btn-secondary { background:rgba(255,255,255,0.06); color:#fff !important; border:1px solid var(--border); }
+    .btn-secondary:hover { background:rgba(255,255,255,0.12); }
+    .btn-amber { background:rgba(245,158,11,0.12); color:var(--amber) !important; border:1px solid rgba(245,158,11,0.3); }
+    .btn-danger { background:rgba(239,68,68,0.1); color:#f87171 !important; border:1px solid rgba(239,68,68,0.3); }
+    .btn-danger:hover { background:rgba(239,68,68,0.2); }
+    .btn-sm { padding:5px 11px; font-size:0.78rem; }
+
+    /* TABLES */
+    .tbl-wrap { overflow-x:auto; border-radius:var(--radius-md); border:1px solid var(--border); -webkit-overflow-scrolling:touch; }
+    table { width:100%; border-collapse:collapse; }
+    th { background:rgba(255,255,255,0.03); padding:12px 16px; font-size:0.76rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); border-bottom:1px solid var(--border); text-align:left; }
+    td { padding:13px 16px; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.88rem; }
+    tr:last-child td { border-bottom:none; }
+
+    /* MODALS */
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(8px); z-index:9000; place-items:center; padding:16px; }
+    .modal-overlay.active { display:grid; }
+    .modal { background:#111726; border:1px solid var(--border); border-radius:var(--radius-lg); width:100%; max-width:500px; padding:28px; box-shadow:0 25px 60px -10px rgba(0,0,0,0.8); max-height:90vh; overflow-y:auto; }
+    .modal h3 { font-size:1.3rem; font-weight:800; color:#fff; margin-bottom:20px; }
+
+    /* FORMS */
+    .fg { margin-bottom:16px; }
+    .fg label { display:block; font-size:0.82rem; font-weight:600; color:var(--muted); margin-bottom:6px; }
+    .sl-input, .sl-select, .sl-textarea { width:100%; background:rgba(0,0,0,0.35); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 13px; color:#fff; font-size:0.9rem; font-family:inherit; outline:none; transition:border-color 0.2s; }
+    .sl-input:focus,.sl-select:focus,.sl-textarea:focus { border-color:var(--emerald); }
+    .sl-select option { background:#111726; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+    /* STATS CARDS */
+    .stat-card { text-align:center; padding:20px; }
+    .stat-card .stat-num { font-size:2.2rem; font-weight:900; letter-spacing:-0.04em; display:block; }
+    .stat-card .stat-label { font-size:0.82rem; color:var(--muted); margin-top:4px; }
+
+    /* TIMELINE */
+    .timeline-item { position:relative; padding-left:24px; margin-bottom:16px; border-left:2px solid var(--border); }
+    .timeline-item::before { content:""; position:absolute; left:-7px; top:6px; width:12px; height:12px; border-radius:50%; background:var(--emerald); box-shadow:0 0 8px var(--emerald); }
+
+    /* PROFILE HERO */
+    .profile-hero {
+      background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(6,182,212,0.06), rgba(139,92,246,0.08));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px; margin-bottom: 24px;
+      display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+    }
+
+    .profile-avatar-big {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: linear-gradient(135deg,var(--emerald),var(--cyan));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem; border: 3px solid rgba(16,185,129,0.3);
+      box-shadow: 0 0 20px rgba(16,185,129,0.2); flex-shrink: 0;
+    }
+
+    /* USER MGMT SPECIFIC */
+    .user-row-avatar { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--emerald),var(--cyan)); display:flex; align-items:center; justify-content:center; font-size:1.1rem; }
+
+    /* AUDIO PLAYER */
+    audio { outline:none; height:36px; }
+    audio::-webkit-media-controls-panel { background:#1a2332; border-radius:8px; }
+
+    /* RESPONSIVE */
+    @media (max-width: 820px) {
+      .sl-nav { display:none; }
+      .sl-hamburger { display:block; }
+      .sl-main { padding:16px 14px; }
+      .g3,.g2,.g4 { grid-template-columns:1fr; }
+      .form-row { grid-template-columns:1fr; }
+      .user-info { display:none; }
+      .profile-hero { flex-direction:column; text-align:center; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sl-particles"></canvas>
+
+  <!-- HEADER -->
+  <header class="sl-header">
+    <div class="sl-header-inner">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <a class="sl-logo" href="#" onclick="navigate('home',event)">
+          <img src="assets/img/logo_transparent.png" alt="Suggestive Line"
+               onerror="this.style.display='none'" />
+        </a>
+
+        <nav class="sl-nav" id="desktopNav">
+          <button class="sl-nav-link active" onclick="navigate('home',event)" id="nav-home">🎵 Canciones</button>
+          <button class="sl-nav-link" onclick="navigate('drive',event)" id="nav-drive">🎧 Drive Pistas</button>
+          <button class="sl-nav-link" onclick="navigate('study',event)" id="nav-study">📚 Estudiar</button>
+          <button class="sl-nav-link" onclick="navigate('schedule',event)" id="nav-schedule">📅 Cronograma</button>
+          <button class="sl-nav-link" onclick="navigate('progress',event)" id="nav-progress">📊 Mi Progreso</button>
+          <!-- Admin only -->
+          <button class="sl-nav-link admin-only" onclick="navigate('users',event)" id="nav-users" style="display:none;">👥 Gestión Usuarios</button>
+        </nav>
+      </div>
+
+      <div class="sl-header-right">
+        <div class="user-chip">
+          <div class="user-avatar" id="headerAvatar">🎸</div>
+          <div class="user-info">
+            <strong id="headerName">Peter Pareja</strong>
+            <span id="headerRole">ADMIN</span>
+          </div>
+        </div>
+        <button class="sl-btn-logout" onclick="logout()">⏻ Salir</button>
+        <button class="sl-hamburger" onclick="toggleDrawer()">☰</button>
+      </div>
+    </div>
+
+    <div id="mobileDrawer" class="sl-mobile-drawer">
+      <button class="sl-nav-link" onclick="navigate('home',event);toggleDrawer()">🎵 Canciones</button>
+      <button class="sl-nav-link" onclick="navigate('drive',event);toggleDrawer()">🎧 Drive Pistas</button>
+      <button class="sl-nav-link" onclick="navigate('study',event);toggleDrawer()">📚 Estudiar</button>
+      <button class="sl-nav-link" onclick="navigate('schedule',event);toggleDrawer()">📅 Cronograma</button>
+      <button class="sl-nav-link" onclick="navigate('progress',event);toggleDrawer()">📊 Mi Progreso</button>
+      <button class="sl-nav-link admin-only" onclick="navigate('users',event);toggleDrawer()" id="nav-users-mobile" style="display:none;">👥 Gestión Usuarios</button>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWS -->
+  <main class="sl-main" id="slMain">
+    <!-- dynamically rendered -->
+  </main>
+
+  <!-- MODALS -->
+  <!-- Add Song -->
+  <div id="modalSong" class="modal-overlay">
+    <div class="modal">
+      <h3>➕ Nueva Canción</h3>
+      <form onsubmit="saveSong(event)">
+        <div class="fg"><label>Título</label><input id="songTitle" type="text" class="sl-input" required /></div>
+        <div class="form-row">
+          <div class="fg"><label>Estado</label><select id="songState" class="sl-select"><option>En Ensayo</option><option>Lista</option><option>Grabación</option></select></div>
+          <div class="fg"><label>BPM</label><input id="songBpm" type="number" value="120" class="sl-input" /></div>
+        </div>
+        <div class="fg"><label>Tonalidad</label><input id="songKey" type="text" value="Am" class="sl-input" /></div>
+        <div class="fg"><label>Descripción</label><textarea id="songDesc" class="sl-textarea" rows="2"></textarea></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalSong')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Event -->
+  <div id="modalEvent" class="modal-overlay">
+    <div class="modal">
+      <h3>📅 Agendar Evento</h3>
+      <form onsubmit="saveEvent(event)">
+        <div class="fg"><label>Tipo</label><select id="evType" class="sl-select"><option>Ensayo</option><option>Show / Concierto</option><option>Grabación</option><option>Reunión</option></select></div>
+        <div class="fg"><label>Título</label><input id="evTitle" type="text" class="sl-input" required /></div>
+        <div class="form-row">
+          <div class="fg"><label>Fecha</label><input id="evDate" type="date" class="sl-input" required /></div>
+          <div class="fg"><label>Hora</label><input id="evTime" type="text" value="19:00 - 22:00" class="sl-input" /></div>
+        </div>
+        <div class="fg"><label>Lugar</label><input id="evLoc" type="text" class="sl-input" /></div>
+        <div class="fg"><label>Notas</label><textarea id="evDesc" class="sl-textarea" rows="2"></textarea></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalEvent')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit User -->
+  <div id="modalUser" class="modal-overlay">
+    <div class="modal">
+      <h3 id="modalUserTitle">👤 Nuevo Integrante</h3>
+      <form onsubmit="saveUser(event)" id="formUser">
+        <input type="hidden" id="userId" value="" />
+        <div class="form-row">
+          <div class="fg"><label>Nombre completo</label><input id="userName" type="text" class="sl-input" required /></div>
+          <div class="fg"><label>Avatar (emoji)</label><input id="userAvatar" type="text" class="sl-input" value="🎸" maxlength="2" /></div>
+        </div>
+        <div class="fg"><label>Email de banda</label><input id="userEmail" type="email" class="sl-input" required /></div>
+        <div class="fg"><label>Contraseña</label><input id="userPassword" type="text" class="sl-input" placeholder="Dejar vacío para no cambiar" /></div>
+        <div class="form-row">
+          <div class="fg"><label>Rol en la Banda</label>
+            <select id="userRole" class="sl-select">
+              <option value="ADMIN">Administrador (Fundador)</option>
+              <option value="GUITARRISTA">Guitarrista</option>
+              <option value="BAJISTA">Bajista</option>
+              <option value="BATERISTA">Baterista</option>
+              <option value="TECLISTA">Teclista / Sintetizador</option>
+              <option value="VOCALISTA">Vocalista</option>
+              <option value="PRODUCTOR">Productor / Ingeniero</option>
+            </select>
+          </div>
+          <div class="fg"><label>Instrumento (texto libre)</label><input id="userInstrument" type="text" class="sl-input" placeholder="Ej: Guitarrista / Fundador" /></div>
+        </div>
+        <div class="fg"><label>Bio / Descripción</label><textarea id="userBio" class="sl-textarea" rows="2" placeholder="Breve descripción del integrante..."></textarea></div>
+        <div class="fg"><label>Estado</label>
+          <select id="userActive" class="sl-select">
+            <option value="1">Activo</option>
+            <option value="0">Inactivo</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalUser')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Integrante</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ficha Canción -->
+  <div id="modalFicha" class="modal-overlay">
+    <div class="modal" style="max-width:700px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;">
+        <div>
+          <span id="fichaEstado" class="badge badge-amber">En Ensayo</span>
+          <h3 id="fichaTitulo" style="margin-top:6px;margin-bottom:0;">Hold Me Close in the Hurricane</h3>
+          <p id="fichaDesc" style="color:var(--muted);font-size:0.88rem;margin-top:4px;"></p>
+        </div>
+        <div style="display:flex;gap:14px;background:rgba(0,0,0,0.4);padding:10px 16px;border-radius:10px;border:1px solid var(--border);flex-shrink:0;">
+          <div style="text-align:center;"><span style="font-size:0.7rem;color:var(--dim);display:block;">BPM</span><strong id="fichaBpm" style="font-size:1.1rem;color:#fff;">124</strong></div>
+          <div style="width:1px;background:var(--border);"></div>
+          <div style="text-align:center;"><span style="font-size:0.7rem;color:var(--dim);display:block;">Key</span><strong id="fichaKey" style="font-size:1.1rem;color:var(--cyan);">Am</strong></div>
+        </div>
+      </div>
+
+      <!-- General Progress -->
+      <div style="background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.15);border-radius:12px;padding:16px;margin-bottom:20px;">
+        <div class="prog-head" style="font-size:0.95rem;">
+          <span>Progreso General de la Banda</span>
+          <span id="fichaAvgVal" style="color:var(--emerald);font-size:1.3rem;font-weight:800;">80%</span>
+        </div>
+        <div class="prog-track" style="height:14px;"><div id="fichaAvgBar" class="prog-bar" style="width:80%;"></div></div>
+      </div>
+
+      <!-- Members -->
+      <div id="fichaMembers" style="margin-bottom:20px;"></div>
+
+      <!-- Stems -->
+      <h4 style="color:#fff;margin-bottom:12px;">🎧 Stems de Audio</h4>
+      <div id="fichaStemsContainer"></div>
+
+      <div style="text-align:right;margin-top:20px;">
+        <button class="btn btn-secondary" onclick="closeModal('modalFicha')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =============================================
+    //  PARTICLES
+    // =============================================
+    (function () {
+      const canvas = document.getElementById('sl-particles');
+      const ctx = canvas.getContext('2d');
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let w, h, items = [];
+      const COLORS = [{r:16,g:185,b:129},{r:6,g:182,b:212},{r:139,g:92,b:246}];
+
+      function resize() {
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+        const count = w > 1400 ? 50 : w > 900 ? 32 : 18;
+        items = Array.from({length: count}, () => ({
+          x: Math.random() * w, y: Math.random() * h,
+          s: 1.5 + Math.random() * 2.5,
+          vx: (Math.random() - 0.5) * 0.15,
+          vy: -(0.06 + Math.random() * 0.12),
+          p: Math.random() * Math.PI * 2,
+          ci: Math.floor(Math.random() * 3)
+        }));
+      }
+
+      function draw(t) {
+        ctx.clearRect(0,0,w,h);
+        for (let i = 0; i < items.length; i++) {
+          const a = items[i];
+          if (!reduce) { a.x += a.vx; a.y += a.vy; }
+          if (a.y < -20) a.y = h + 20;
+          if (a.x < -20) a.x = w + 20;
+          if (a.x > w + 20) a.x = -20;
+          const col = COLORS[a.ci];
+          const glow = 0.35 + Math.sin(t/1100 + a.p) * 0.2;
+          ctx.fillStyle = `rgba(${col.r},${col.g},${col.b},${glow * 0.8})`;
+          ctx.shadowColor = `rgba(${col.r},${col.g},${col.b},0.4)`;
+          ctx.shadowBlur = 8;
+          ctx.beginPath(); ctx.arc(a.x, a.y, a.s, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+        ctx.lineWidth = 0.4;
+        for (let j = 0; j < items.length; j++) {
+          for (let k = j + 1; k < items.length; k++) {
+            const dx = items[j].x - items[k].x, dy = items[j].y - items[k].y;
+            const d = Math.sqrt(dx*dx + dy*dy);
+            if (d < 140) {
+              const col = COLORS[items[j].ci];
+              ctx.strokeStyle = `rgba(${col.r},${col.g},${col.b},${(1 - d/140) * 0.1})`;
+              ctx.beginPath(); ctx.moveTo(items[j].x,items[j].y); ctx.lineTo(items[k].x,items[k].y); ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      resize(); window.addEventListener('resize', resize); requestAnimationFrame(draw);
+    })();
+
+    // =============================================
+    //  DATA STORE
+    // =============================================
+    const DEFAULT_USERS = [
+      { id:1, email:'peter@suggestiveline.com', password:'1234', name:'Peter Pareja', role:'ADMIN', instrument:'Guitarrista / Fundador', avatar:'🎸', active:true, createdAt:'2026-08-01', bio:'Fundador y administrador de Suggestive Line. Guitarrista principal y productor.' },
+      { id:2, email:'integrante2@suggestiveline.com', password:'1234', name:'Carlos Bass', role:'BAJISTA', instrument:'Bajista', avatar:'🎵', active:true, createdAt:'2026-08-01', bio:'Bajista de Suggestive Line. Encargado de la sección rítmica grave.' },
+      { id:3, email:'integrante3@suggestiveline.com', password:'1234', name:'Maria Drums', role:'BATERISTA', instrument:'Baterista', avatar:'🥁', active:true, createdAt:'2026-08-01', bio:'Baterista de Suggestive Line. Ritmo y energía del grupo.' }
+    ];
+
+    if (!localStorage.getItem('sl_users')) localStorage.setItem('sl_users', JSON.stringify(DEFAULT_USERS));
+
+    const DEFAULT_SONGS = [
+      {id:1, title:'Hold Me Close in the Hurricane', state:'En Ensayo', bpm:124, key:'Am', desc:'Tema principal del nuevo álbum de Suggestive Line.'},
+      {id:2, title:'The Samsara Experiment', state:'Lista', bpm:118, key:'Em', desc:'Sencillo promocional con sintetizadores y guitarras rítmicas.'},
+      {id:3, title:'Angel of Death', state:'Grabación', bpm:130, key:'C#m', desc:'Pista intensa con percusión y armonías de voz.'}
+    ];
+
+    const DEFAULT_PROGRESS = {
+      1:[{id:1,prog:80},{id:2,prog:60},{id:3,prog:100}],
+      2:[{id:1,prog:90},{id:2,prog:85},{id:3,prog:95}],
+      3:[{id:1,prog:75},{id:2,prog:70},{id:3,prog:85}]
+    };
+
+    const DEFAULT_TRACKS = [
+      {id:1,songId:1,name:'0 Lead Vocals (Voz Principal)',url:'uploads/pistas/1/0 Lead Vocals.mp3',ext:'MP3',size:'2.4 MB',uploader:'Peter Pareja',date:'26/08/2026',desc:'Stem de Voz Principal.'},
+      {id:2,songId:1,name:'1 Backing Vocals (Coros)',url:'uploads/pistas/1/1 Backing Vocals.mp3',ext:'MP3',size:'1.8 MB',uploader:'Peter Pareja',date:'26/08/2026',desc:'Armonías de voces secundarias.'},
+      {id:3,songId:1,name:'2 Drums (Batería)',url:'uploads/pistas/1/2 Drums.mp3',ext:'MP3',size:'4.3 MB',uploader:'Maria Drums',date:'26/08/2026',desc:'Batería completa.'},
+      {id:4,songId:1,name:'3 Bass (Bajo)',url:'uploads/pistas/1/3 Bass.mp3',ext:'MP3',size:'2.8 MB',uploader:'Carlos Bass',date:'26/08/2026',desc:'Bajo eléctrico grabado directo.'},
+      {id:5,songId:1,name:'4 Guitar (Guitarras)',url:'uploads/pistas/1/4 Guitar.mp3',ext:'MP3',size:'4.2 MB',uploader:'Peter Pareja',date:'26/08/2026',desc:'Guitarras principales.'},
+      {id:6,songId:1,name:'5 Synth (Sintetizadores)',url:'uploads/pistas/1/5 Synth.mp3',ext:'MP3',size:'3.4 MB',uploader:'Peter Pareja',date:'26/08/2026',desc:'Teclados y sintetizadores.'},
+      {id:7,songId:1,name:'6 Other (Efectos)',url:'uploads/pistas/1/6 Other.mp3',ext:'MP3',size:'1.4 MB',uploader:'Peter Pareja',date:'26/08/2026',desc:'Secuencias y efectos.'},
+      {id:8,songId:2,name:'Idea Demo Principal 3.2.0',url:'uploads/pistas/2/idea 3.2.0 2.mp3',ext:'MP3',size:'3.9 MB',uploader:'Peter Pareja',date:'26/08/2026',desc:'Maqueta de referencia.'},
+      {id:9,songId:3,name:'0 Lead Vocals (Voz 4)',url:'uploads/pistas/3/0 Lead Vocals.mp3',ext:'MP3',size:'3.5 MB',uploader:'Peter Pareja',date:'26/08/2026',desc:'Voz Lead principal.'},
+      {id:10,songId:3,name:'1 Backing Vocals',url:'uploads/pistas/3/1 Backing Vocals.mp3',ext:'MP3',size:'2.0 MB',uploader:'Peter Pareja',date:'26/08/2026',desc:'Voces secundarias.'},
+      {id:11,songId:3,name:'2 Drums (Batería Densa)',url:'uploads/pistas/3/2 Drums.mp3',ext:'MP3',size:'5.2 MB',uploader:'Maria Drums',date:'26/08/2026',desc:'Batería intensa.'},
+      {id:12,songId:3,name:'3 Bass (Bajo)',url:'uploads/pistas/3/3 Bass.mp3',ext:'MP3',size:'3.6 MB',uploader:'Carlos Bass',date:'26/08/2026',desc:'Bajo distorsionado.'},
+      {id:13,songId:3,name:'4 Guitar (Guitarras Heavy)',url:'uploads/pistas/3/4 Guitar.mp3',ext:'MP3',size:'2.9 MB',uploader:'Peter Pareja',date:'26/08/2026',desc:'Riffing de guitarras.'},
+      {id:14,songId:3,name:'5 Synth (Ambientales)',url:'uploads/pistas/3/5 Synth.mp3',ext:'MP3',size:'4.3 MB',uploader:'Peter Pareja',date:'26/08/2026',desc:'Sintetizadores oscuros.'},
+      {id:15,songId:3,name:'6 Other (SFX)',url:'uploads/pistas/3/6 Other.mp3',ext:'MP3',size:'4.3 MB',uploader:'Peter Pareja',date:'26/08/2026',desc:'Efectos y ambientes.'}
+    ];
+
+    const DEFAULT_STUDY = [
+      {id:1,songId:1,songTitle:'Hold Me Close in the Hurricane',title:'Cifrado Armónico Completo',type:'DOCUMENTO',desc:'Estructura de verso, coro y puente.',date:'22/08/2026'},
+      {id:2,songId:1,songTitle:'Hold Me Close in the Hurricane',title:'Guía de Percusión y Fill',type:'NOTA',desc:'Acentuación en tiempo 3.',date:'23/08/2026'},
+      {id:3,songId:2,songTitle:'The Samsara Experiment',title:'Estructura Rítmica & Arpegios',type:'DOCUMENTO',desc:'Guía de arpegios para sintetizador.',date:'25/08/2026'},
+      {id:4,songId:3,songTitle:'Angel of Death',title:'Cifrado & Letra Oficial',type:'DOCUMENTO',desc:'Partitura y cifrado de guitarras.',date:'26/08/2026'}
+    ];
+
+    const DEFAULT_SCHEDULE = [
+      {id:1,type:'Ensayo',title:'Ensayo General - Nuevo Repertorio',date:'2026-08-28',time:'19:00 - 22:00',loc:'Estudio Studio Line',desc:'Repasar los 3 temas activos.',creator:'Peter Pareja'},
+      {id:2,type:'Show / Concierto',title:'Concierto en Vivo - Club Rock',date:'2026-09-05',time:'21:30 hrs',loc:'Club Rock Santiago',desc:'Presentación estelar de Suggestive Line.',creator:'Peter Pareja'},
+      {id:3,type:'Grabación',title:'Sesión de Grabación de Guitarras',date:'2026-09-12',time:'15:00 hrs',loc:'Estudio Principal',desc:'Grabación de tomas definitivas.',creator:'Peter Pareja'}
+    ];
+
+    // Persistence helpers
+    const DB = {
+      users: () => JSON.parse(localStorage.getItem('sl_users')) || DEFAULT_USERS,
+      setUsers: u => localStorage.setItem('sl_users', JSON.stringify(u)),
+      songs: () => JSON.parse(localStorage.getItem('sl_songs')) || DEFAULT_SONGS,
+      setSongs: s => localStorage.setItem('sl_songs', JSON.stringify(s)),
+      progress: () => JSON.parse(localStorage.getItem('sl_prog')) || DEFAULT_PROGRESS,
+      setProgress: p => localStorage.setItem('sl_prog', JSON.stringify(p)),
+      tracks: () => JSON.parse(localStorage.getItem('sl_tracks')) || DEFAULT_TRACKS,
+      setTracks: t => localStorage.setItem('sl_tracks', JSON.stringify(t)),
+      study: () => JSON.parse(localStorage.getItem('sl_study')) || DEFAULT_STUDY,
+      schedule: () => JSON.parse(localStorage.getItem('sl_sched')) || DEFAULT_SCHEDULE,
+      setSchedule: s => localStorage.setItem('sl_sched', JSON.stringify(s))
+    };
+
+    // =============================================
+    //  SESSION
+    // =============================================
+    const session = JSON.parse(localStorage.getItem('sl_session'));
+    if (!session) { window.location.href = 'login.html'; }
+
+    const ROLE_COLORS = { ADMIN:'#f59e0b', GUITARRISTA:'#10b981', BAJISTA:'#06b6d4', BATERISTA:'#8b5cf6', TECLISTA:'#ec4899', VOCALISTA:'#f97316', PRODUCTOR:'#64748b' };
+    const ROLE_LABELS = { ADMIN:'Administrador', GUITARRISTA:'Guitarrista', BAJISTA:'Bajista', BATERISTA:'Baterista', TECLISTA:'Teclista', VOCALISTA:'Vocalista', PRODUCTOR:'Productor' };
+
+    function roleBadge(role) {
+      const c = ROLE_COLORS[role] || '#9ca3af';
+      const l = ROLE_LABELS[role] || role;
+      return `<span class="badge" style="background:${c}20;color:${c};border:1px solid ${c}40;">${l}</span>`;
+    }
+
+    // Init header
+    document.getElementById('headerAvatar').textContent = session.avatar || '🎸';
+    document.getElementById('headerName').textContent = session.name;
+    document.getElementById('headerRole').textContent = ROLE_LABELS[session.role] || session.role;
+
+    const isAdmin = session.role === 'ADMIN';
+    if (isAdmin) {
+      document.getElementById('nav-users').style.display = '';
+      document.getElementById('nav-users-mobile').style.display = '';
+    }
+
+    // =============================================
+    //  NAVIGATION
+    // =============================================
+    let currentView = 'home';
+
+    function navigate(view, e) {
+      if (e) e.preventDefault();
+      currentView = view;
+      document.querySelectorAll('.sl-nav-link').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll(`#nav-${view}`).forEach(b => b.classList.add('active'));
+      render();
+    }
+
+    function toggleDrawer() {
+      document.getElementById('mobileDrawer').classList.toggle('open');
+    }
+
+    function logout() {
+      localStorage.removeItem('sl_session');
+      window.location.href = 'login.html';
+    }
+
+    // =============================================
+    //  RENDER
+    // =============================================
+    function render() {
+      const main = document.getElementById('slMain');
+      const views = { home: renderHome, drive: renderDrive, study: renderStudy, schedule: renderSchedule, progress: renderProgress, users: renderUsers };
+      const fn = views[currentView];
+      main.innerHTML = fn ? fn() : '';
+    }
+
+    // Helper: avg progress
+    function calcAvg(songId) {
+      const prog = DB.progress();
+      const list = prog[songId] || [];
+      if (!list.length) return 0;
+      return (list.reduce((a, b) => a + b.prog, 0) / list.length).toFixed(1);
+    }
+
+    // Helper: user prog for this user
+    function myProg(songId) {
+      const prog = DB.progress();
+      const list = prog[songId] || [];
+      const item = list.find(x => x.id === session.id);
+      return item ? item.prog : 0;
+    }
+
+    // =============================================
+    //  ROLE-SPECIFIC HOME BANNER
+    // =============================================
+    function roleBanner() {
+      const roleMessages = {
+        ADMIN: { icon:'⚙️', msg:'Tienes acceso completo. Edita canciones, gestiona usuarios y monitorea el progreso de toda la banda.', extra:'' },
+        GUITARRISTA: { icon:'🎸', msg:'Revisa tus partituras, escucha los stems de guitarra y actualiza tu progreso en cada tema.', extra:'' },
+        BAJISTA: { icon:'🎵', msg:'Accede a los stems de bajo, estudia la estructura de bajo de cada canción y registra tu avance.', extra:'' },
+        BATERISTA: { icon:'🥁', msg:'Revisa los stems de batería, estudia los fills y patrones rítmicos y registra tu progreso.', extra:'' },
+        TECLISTA: { icon:'🎹', msg:'Explora los stems de Synth, estudia los arpegios y progresiones de acordes.', extra:'' },
+        VOCALISTA: { icon:'🎤', msg:'Accede a los stems de voz, letra y guías de entonación para cada tema.', extra:'' },
+        PRODUCTOR: { icon:'🎚️', msg:'Acceso completo al Drive de pistas para mezcla y producción.', extra:'' }
+      };
+      const r = roleMessages[session.role] || { icon:'🎵', msg:'Bienvenid@ a la intranet de Suggestive Line.', extra:'' };
+      const col = ROLE_COLORS[session.role] || '#10b981';
+      return `<div style="background:${col}10;border:1px solid ${col}25;border-radius:14px;padding:18px 22px;margin-bottom:24px;display:flex;gap:16px;align-items:center;">
+        <span style="font-size:2rem;">${r.icon}</span>
+        <div><strong style="color:#fff;display:block;margin-bottom:2px;">Hola, ${session.name.split(' ')[0]}</strong>
+        <span style="color:var(--muted);font-size:0.88rem;">${r.msg}</span></div>
+      </div>`;
+    }
+
+    // =============================================
+    //  HOME: CANCIONES
+    // =============================================
+    function renderHome() {
+      const songs = DB.songs();
+      const cards = songs.map(s => {
+        const avg = calcAvg(s.id);
+        let badgeClass = 'badge-amber';
+        if (s.state.includes('Lista')) badgeClass = 'badge-green';
+        if (s.state.includes('Grab')) badgeClass = 'badge-purple';
+        return `
+        <div class="sl-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <span class="badge ${badgeClass}">${s.state}</span>
+              <span style="color:var(--dim);font-size:0.78rem;font-weight:600;">${s.bpm} BPM • ${s.key}</span>
+            </div>
+            <h3 style="font-size:1.15rem;font-weight:700;color:#fff;margin:0 0 6px;">${s.title}</h3>
+            <p style="color:var(--muted);font-size:0.85rem;line-height:1.5;margin-bottom:14px;">${s.desc}</p>
+          </div>
+          <div>
+            <div class="prog-wrap">
+              <div class="prog-head"><span>Progreso banda</span><span style="color:var(--emerald);font-weight:800;">${avg}%</span></div>
+              <div class="prog-track"><div class="prog-bar" style="width:${avg}%;"></div></div>
+            </div>
+            <button class="btn btn-secondary" style="width:100%;margin-top:12px;" onclick="openFicha(${s.id})">
+              🔍 Ver ficha completa →
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+
+      return `
+      ${roleBanner()}
+      <div class="sl-page-header">
+        <div><h1 class="sl-page-title">🎵 Repertorio de Canciones</h1><p class="sl-page-sub">Estado, progreso y stems de audio por cada tema activo.</p></div>
+        ${isAdmin ? `<button class="btn btn-primary" onclick="openModal('modalSong')">➕ Agregar Canción</button>` : ''}
+      </div>
+      <div class="g3">${cards}</div>`;
+    }
+
+    // =============================================
+    //  FICHA DE CANCIÓN
+    // =============================================
+    function openFicha(songId) {
+      const songs = DB.songs();
+      const users = DB.users();
+      const prog = DB.progress();
+      const tracks = DB.tracks();
+      const song = songs.find(x => x.id === songId) || songs[0];
+      const avg = calcAvg(song.id);
+      const list = prog[song.id] || [];
+
+      document.getElementById('fichaTitulo').textContent = song.title;
+      document.getElementById('fichaDesc').textContent = song.desc;
+      document.getElementById('fichaEstado').textContent = song.state;
+      document.getElementById('fichaBpm').textContent = song.bpm;
+      document.getElementById('fichaKey').textContent = song.key;
+      document.getElementById('fichaAvgVal').textContent = avg + '%';
+      document.getElementById('fichaAvgBar').style.width = avg + '%';
+
+      // Members progress
+      const membersHTML = users.filter(u => u.active).map(u => {
+        const item = list.find(x => x.id === u.id) || { id: u.id, prog: 0 };
+        const canEdit = u.id === session.id || isAdmin;
+        return `
+        <div style="margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.05);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:1rem;">${u.avatar}</span>
+              <strong style="color:#fff;font-size:0.9rem;">${u.name}</strong>
+              ${u.id === session.id ? `<span class="badge badge-green" style="font-size:0.65rem;padding:2px 8px;">TÚ</span>` : ''}
+            </span>
+            <span style="color:var(--cyan);font-weight:700;font-size:1rem;" id="fmv_${u.id}">${item.prog}%</span>
+          </div>
+          <div class="prog-track"><div class="prog-bar" id="fmb_${u.id}" style="width:${item.prog}%;"></div></div>
+          ${canEdit ? `<div style="margin-top:8px;display:flex;align-items:center;gap:10px;">
+            <input type="range" min="0" max="100" value="${item.prog}" class="prog-slider" oninput="updateFichaProg(${song.id},${u.id},this.value)" />
+          </div>` : ''}
+        </div>`;
+      }).join('');
+
+      document.getElementById('fichaMembers').innerHTML = membersHTML;
+
+      // Stems
+      const songTracks = tracks.filter(t => t.songId === song.id);
+      document.getElementById('fichaStemsContainer').innerHTML = songTracks.length === 0
+        ? '<p style="color:var(--muted);">No hay stems subidos aún.</p>'
+        : `<div class="tbl-wrap"><table><thead><tr><th>Stem</th><th>Reproducir</th><th>Descargar</th></tr></thead><tbody>
+            ${songTracks.map(t => `<tr>
+              <td><strong style="color:#fff;">${t.name}</strong><br/><small style="color:var(--dim);">${t.ext} • ${t.size}</small></td>
+              <td><audio controls src="${t.url}" style="width:180px;height:34px;"></audio></td>
+              <td><a href="${t.url}" download class="btn btn-primary btn-sm">⬇ Descargar</a></td>
+            </tr>`).join('')}
+          </tbody></table></div>`;
+
+      openModal('modalFicha');
+    }
+
+    function updateFichaProg(songId, userId, newVal) {
+      newVal = parseInt(newVal);
+      const prog = DB.progress();
+      if (!prog[songId]) prog[songId] = [];
+      const item = prog[songId].find(x => x.id === userId);
+      if (item) item.prog = newVal; else prog[songId].push({ id: userId, prog: newVal });
+      DB.setProgress(prog);
+
+      document.getElementById(`fmv_${userId}`).textContent = newVal + '%';
+      document.getElementById(`fmb_${userId}`).style.width = newVal + '%';
+      const avg = calcAvg(songId);
+      document.getElementById('fichaAvgVal').textContent = avg + '%';
+      document.getElementById('fichaAvgBar').style.width = avg + '%';
+    }
+
+    function saveSong(e) {
+      e.preventDefault();
+      const songs = DB.songs();
+      const newId = Math.max(...songs.map(s => s.id), 0) + 1;
+      songs.push({ id: newId, title: document.getElementById('songTitle').value, state: document.getElementById('songState').value, bpm: parseInt(document.getElementById('songBpm').value)||120, key: document.getElementById('songKey').value||'Am', desc: document.getElementById('songDesc').value||'' });
+      DB.setSongs(songs);
+      const prog = DB.progress(); prog[newId] = DB.users().filter(u=>u.active).map(u=>({id:u.id,prog:0})); DB.setProgress(prog);
+      closeModal('modalSong'); render();
+    }
+
+    // =============================================
+    //  DRIVE DE PISTAS
+    // =============================================
+    function renderDrive() {
+      const tracks = DB.tracks();
+      const songs = DB.songs();
+
+      // Instrument-specific highlight for non-admins
+      const instrMap = { BAJISTA:'bass', BATERISTA:'drums', GUITARRISTA:'guitar', TECLISTA:'synth', VOCALISTA:'vocals', PRODUCTOR:null };
+      const myInstr = instrMap[session.role];
+
+      const rows = tracks.map(t => {
+        const isMyTrack = myInstr && t.name.toLowerCase().includes(myInstr);
+        return `<tr style="${isMyTrack && !isAdmin ? 'background:rgba(16,185,129,0.05);' : ''}">
+          <td><strong style="color:var(--cyan);">${t.name.includes('Lead Vocals')||t.name.includes('Backing')?'💬':t.name.includes('Drums')?'🥁':t.name.includes('Bass')?'🎵':t.name.includes('Guitar')?'🎸':t.name.includes('Synth')?'🎹':'🎧'} ${songs.find(s=>s.id===t.songId)?.title||''}</strong></td>
+          <td><strong style="color:#fff;">${t.name}</strong>${isMyTrack && !isAdmin ? ` <span class="badge badge-green" style="font-size:0.65rem;margin-left:6px;">Tu pista</span>` : ''}<br/><small style="color:var(--dim);">${t.desc}</small></td>
+          <td><span class="badge badge-purple">${t.ext}</span></td>
+          <td>${t.size}</td>
+          <td><audio controls src="${t.url}" style="width:160px;height:32px;"></audio></td>
+          <td><a href="${t.url}" download class="btn btn-primary btn-sm">⬇</a></td>
+        </tr>`;
+      }).join('');
+
+      return `
+      <div class="sl-page-header">
+        <div><h1 class="sl-page-title">🎧 Drive Interno de Pistas</h1><p class="sl-page-sub">${tracks.length} stems de audio disponibles para descarga.</p></div>
+      </div>
+      ${myInstr && !isAdmin ? `<div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:0.9rem;color:var(--muted);">🎯 Las pistas destacadas en <span style="color:var(--emerald);">verde</span> corresponden a tu instrumento como <strong style="color:#fff;">${session.instrument}</strong>.</div>` : ''}
+      <div class="tbl-wrap">
+        <table><thead><tr><th>Canción</th><th>Pista / Stem</th><th>Fmt</th><th>Tamaño</th><th>Reproductor</th><th>DL</th></tr></thead>
+        <tbody>${rows}</tbody></table>
+      </div>`;
+    }
+
+    // =============================================
+    //  CONTENIDO DE ESTUDIO
+    // =============================================
+    function renderStudy() {
+      const items = DB.study();
+      const cards = items.map(m => `
+      <div class="sl-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+            <span class="badge badge-green">${m.type}</span>
+            <small style="color:var(--dim);">${m.date}</small>
+          </div>
+          <h3 style="font-size:1.05rem;font-weight:700;color:#fff;margin:0 0 4px;">${m.title}</h3>
+          <span style="color:var(--cyan);font-size:0.8rem;display:block;margin-bottom:8px;">📌 ${m.songTitle}</span>
+          <p style="color:var(--muted);font-size:0.85rem;">${m.desc}</p>
+        </div>
+        <button class="btn btn-secondary" style="width:100%;margin-top:14px;" onclick="alert('Material: ${m.title}')">📖 Abrir Material</button>
+      </div>`).join('');
+
+      return `
+      <div class="sl-page-header">
+        <div><h1 class="sl-page-title">📚 Contenido de Estudio</h1><p class="sl-page-sub">Partituras, cifrados y notas de ensayo por tema.</p></div>
+      </div>
+      <div class="g3">${cards}</div>`;
+    }
+
+    // =============================================
+    //  CRONOGRAMA
+    // =============================================
+    function renderSchedule() {
+      const events = DB.schedule();
+      const typeColors = { 'Ensayo':'#10b981', 'Show / Concierto':'#ec4899', 'Grabación':'#8b5cf6', 'Reunión':'#06b6d4' };
+      const evHTML = events.map(ev => {
+        const c = typeColors[ev.type] || '#9ca3af';
+        return `<div class="timeline-item" style="--dot-color:${c};" >
+          <div class="sl-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+              <div>
+                <span class="badge" style="background:${c}20;color:${c};border:1px solid ${c}40;">${ev.type}</span>
+                <h3 style="color:#fff;font-size:1.2rem;font-weight:700;margin:6px 0 0;">${ev.title}</h3>
+              </div>
+              <div style="text-align:right;background:rgba(0,0,0,0.3);padding:8px 14px;border-radius:8px;border:1px solid var(--border);">
+                <strong style="color:var(--emerald);display:block;">📆 ${ev.date}</strong>
+                <span style="color:var(--muted);font-size:0.82rem;">⏰ ${ev.time}</span>
+              </div>
+            </div>
+            <div style="color:var(--cyan);font-size:0.88rem;font-weight:600;margin-bottom:8px;">📍 ${ev.loc}</div>
+            <p style="color:var(--muted);font-size:0.88rem;line-height:1.5;">${ev.desc}</p>
+          </div>
+        </div>`;
+      }).join('');
+
+      return `
+      <div class="sl-page-header">
+        <div><h1 class="sl-page-title">📅 Cronograma de Banda</h1><p class="sl-page-sub">Próximos ensayos, shows y sesiones de grabación.</p></div>
+        ${isAdmin ? `<button class="btn btn-primary" onclick="openModal('modalEvent')">➕ Agendar</button>` : ''}
+      </div>
+      <div style="max-width:860px;margin:0 auto;">${evHTML}</div>`;
+    }
+
+    function saveEvent(e) {
+      e.preventDefault();
+      const sched = DB.schedule();
+      sched.unshift({ id: sched.length + 1, type: document.getElementById('evType').value, title: document.getElementById('evTitle').value, date: document.getElementById('evDate').value, time: document.getElementById('evTime').value, loc: document.getElementById('evLoc').value||'Por definir', desc: document.getElementById('evDesc').value||'', creator: session.name });
+      DB.setSchedule(sched);
+      closeModal('modalEvent'); render();
+    }
+
+    // =============================================
+    //  MI PROGRESO (vista personal)
+    // =============================================
+    function renderProgress() {
+      const songs = DB.songs();
+      const users = DB.users();
+
+      const statCards = `
+      <div class="g4" style="margin-bottom:28px;">
+        <div class="sl-card stat-card">
+          <span class="stat-num" style="color:var(--emerald);">${songs.length}</span>
+          <span class="stat-label">Canciones activas</span>
+        </div>
+        <div class="sl-card stat-card">
+          <span class="stat-num" style="color:var(--cyan);">${(songs.reduce((a,s)=>a+parseFloat(myProg(s.id)),0)/songs.length).toFixed(0)}%</span>
+          <span class="stat-label">Mi promedio de dominio</span>
+        </div>
+        <div class="sl-card stat-card">
+          <span class="stat-num" style="color:var(--purple);">${users.filter(u=>u.active).length}</span>
+          <span class="stat-label">Integrantes activos</span>
+        </div>
+        <div class="sl-card stat-card">
+          <span class="stat-num" style="color:var(--amber);">15</span>
+          <span class="stat-label">Stems disponibles</span>
+        </div>
+      </div>`;
+
+      // Per song progress for all active users
+      const songBlocks = songs.map(s => {
+        const prog = DB.progress();
+        const list = prog[s.id] || [];
+        const avg = calcAvg(s.id);
+
+        const memberRows = users.filter(u => u.active).map(u => {
+          const item = list.find(x => x.id === u.id) || { id: u.id, prog: 0 };
+          const canEdit = u.id === session.id || isAdmin;
+          return `
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+              <span style="display:flex;align-items:center;gap:8px;font-size:0.88rem;">
+                <span>${u.avatar}</span><span style="color:${u.id===session.id?'#fff':var(--muted)};font-weight:${u.id===session.id?700:400};">${u.name}${u.id===session.id?' (TÚ)':''}</span>
+              </span>
+              <span style="color:var(--cyan);font-weight:700;" id="pv_${s.id}_${u.id}">${item.prog}%</span>
+            </div>
+            <div class="prog-track"><div class="prog-bar" id="pb_${s.id}_${u.id}" style="width:${item.prog}%;"></div></div>
+            ${canEdit ? `<input type="range" min="0" max="100" value="${item.prog}" class="prog-slider" oninput="updateProg(${s.id},${u.id},this.value)" style="margin-top:6px;" />` : ''}
+          </div>`;
+        }).join('').replace(/var\(--muted\)/g, "'var(--muted)'");
+
+        return `
+        <div class="sl-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h3 style="color:#fff;font-size:1rem;font-weight:700;margin-bottom:4px;">${s.title}</h3>
+              <span style="color:var(--dim);font-size:0.8rem;">${s.bpm} BPM • ${s.key}</span>
+            </div>
+            <span style="color:var(--emerald);font-size:1.3rem;font-weight:800;" id="ga_${s.id}">${avg}%</span>
+          </div>
+          <div class="prog-track" style="margin-bottom:14px;"><div class="prog-bar" id="gb_${s.id}" style="width:${avg}%;"></div></div>
+          ${memberRows}
+        </div>`;
+      }).join('');
+
+      return `
+      <div class="sl-page-header">
+        <div><h1 class="sl-page-title">📊 Progreso de la Banda</h1><p class="sl-page-sub">Nivel de dominio de cada integrante por canción.</p></div>
+      </div>
+      ${statCards}
+      <div class="g2">${songBlocks}</div>`;
+    }
+
+    function updateProg(songId, userId, newVal) {
+      newVal = parseInt(newVal);
+      const prog = DB.progress();
+      if (!prog[songId]) prog[songId] = [];
+      const item = prog[songId].find(x => x.id === userId);
+      if (item) item.prog = newVal; else prog[songId].push({ id: userId, prog: newVal });
+      DB.setProgress(prog);
+      document.getElementById(`pv_${songId}_${userId}`).textContent = newVal + '%';
+      document.getElementById(`pb_${songId}_${userId}`).style.width = newVal + '%';
+      const avg = calcAvg(songId);
+      const gaEl = document.getElementById(`ga_${songId}`);
+      const gbEl = document.getElementById(`gb_${songId}`);
+      if (gaEl) gaEl.textContent = avg + '%';
+      if (gbEl) gbEl.style.width = avg + '%';
+    }
+
+    // =============================================
+    //  GESTIÓN DE USUARIOS (ADMIN ONLY)
+    // =============================================
+    function renderUsers() {
+      if (!isAdmin) return `<div style="text-align:center;padding:60px 0;color:var(--muted);">⛔ Acceso restringido a administradores.</div>`;
+      const users = DB.users();
+      const rows = users.map(u => `
+      <tr>
+        <td><div style="display:flex;align-items:center;gap:10px;">
+          <div class="user-row-avatar">${u.avatar}</div>
+          <div><strong style="color:#fff;display:block;">${u.name}</strong><small style="color:var(--dim);">${u.email}</small></div>
+        </div></td>
+        <td>${roleBadge(u.role)}</td>
+        <td style="color:var(--muted);font-size:0.85rem;">${u.instrument}</td>
+        <td>${u.active ? '<span class="badge badge-green">Activo</span>' : '<span class="badge badge-red">Inactivo</span>'}</td>
+        <td style="color:var(--dim);font-size:0.82rem;">${u.createdAt}</td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-amber btn-sm" onclick="openEditUser(${u.id})">✏️ Editar</button>
+            ${u.id !== session.id ? `<button class="btn btn-danger btn-sm" onclick="toggleUserActive(${u.id})">${u.active ? '🚫 Desactivar' : '✅ Activar'}</button>` : ''}
+          </div>
+        </td>
+      </tr>`).join('');
+
+      const statsRow = `
+      <div class="g4" style="margin-bottom:28px;">
+        <div class="sl-card stat-card"><span class="stat-num" style="color:var(--emerald);">${users.length}</span><span class="stat-label">Total usuarios</span></div>
+        <div class="sl-card stat-card"><span class="stat-num" style="color:var(--cyan);">${users.filter(u=>u.active).length}</span><span class="stat-label">Activos</span></div>
+        <div class="sl-card stat-card"><span class="stat-num" style="color:var(--amber);">${users.filter(u=>u.role==='ADMIN').length}</span><span class="stat-label">Administradores</span></div>
+        <div class="sl-card stat-card"><span class="stat-num" style="color:var(--purple);">${users.filter(u=>u.role!=='ADMIN'&&u.active).length}</span><span class="stat-label">Integrantes activos</span></div>
+      </div>`;
+
+      return `
+      <div class="sl-page-header">
+        <div><h1 class="sl-page-title">👥 Gestión de Integrantes</h1><p class="sl-page-sub">Crea y administra los accesos de los miembros de la banda.</p></div>
+        <button class="btn btn-primary" onclick="openAddUser()">➕ Nuevo Integrante</button>
+      </div>
+      ${statsRow}
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Integrante</th><th>Rol en Banda</th><th>Instrumento</th><th>Estado</th><th>Desde</th><th>Acciones</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+    }
+
+    function openAddUser() {
+      document.getElementById('modalUserTitle').textContent = '👤 Nuevo Integrante';
+      document.getElementById('userId').value = '';
+      document.getElementById('formUser').reset();
+      document.getElementById('userAvatar').value = '🎸';
+      openModal('modalUser');
+    }
+
+    function openEditUser(id) {
+      const user = DB.users().find(u => u.id === id);
+      if (!user) return;
+      document.getElementById('modalUserTitle').textContent = `✏️ Editar: ${user.name}`;
+      document.getElementById('userId').value = user.id;
+      document.getElementById('userName').value = user.name;
+      document.getElementById('userEmail').value = user.email;
+      document.getElementById('userAvatar').value = user.avatar;
+      document.getElementById('userPassword').value = '';
+      document.getElementById('userRole').value = user.role;
+      document.getElementById('userInstrument').value = user.instrument;
+      document.getElementById('userBio').value = user.bio || '';
+      document.getElementById('userActive').value = user.active ? '1' : '0';
+      openModal('modalUser');
+    }
+
+    function saveUser(e) {
+      e.preventDefault();
+      const users = DB.users();
+      const id = parseInt(document.getElementById('userId').value) || 0;
+      const newPass = document.getElementById('userPassword').value;
+
+      if (id === 0) {
+        // New user
+        const newId = Math.max(...users.map(u => u.id), 0) + 1;
+        users.push({
+          id: newId,
+          name: document.getElementById('userName').value,
+          email: document.getElementById('userEmail').value,
+          password: newPass || '1234',
+          avatar: document.getElementById('userAvatar').value || '🎸',
+          role: document.getElementById('userRole').value,
+          instrument: document.getElementById('userInstrument').value,
+          bio: document.getElementById('userBio').value,
+          active: document.getElementById('userActive').value === '1',
+          createdAt: new Date().toISOString().split('T')[0]
+        });
+      } else {
+        // Edit user
+        const idx = users.findIndex(u => u.id === id);
+        if (idx >= 0) {
+          users[idx].name = document.getElementById('userName').value;
+          users[idx].email = document.getElementById('userEmail').value;
+          users[idx].avatar = document.getElementById('userAvatar').value || users[idx].avatar;
+          users[idx].role = document.getElementById('userRole').value;
+          users[idx].instrument = document.getElementById('userInstrument').value;
+          users[idx].bio = document.getElementById('userBio').value;
+          users[idx].active = document.getElementById('userActive').value === '1';
+          if (newPass) users[idx].password = newPass;
+        }
+      }
+
+      DB.setUsers(users);
+      closeModal('modalUser');
+      render();
+    }
+
+    function toggleUserActive(id) {
+      const users = DB.users();
+      const idx = users.findIndex(u => u.id === id);
+      if (idx >= 0) users[idx].active = !users[idx].active;
+      DB.setUsers(users);
+      render();
+    }
+
+    // =============================================
+    //  MODAL UTILS
+    // =============================================
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    document.querySelectorAll('.modal-overlay').forEach(m => {
+      m.addEventListener('click', e => { if (e.target === m) m.classList.remove('active'); });
+    });
+
+    // =============================================
+    //  INIT
+    // =============================================
+    render();
+  </script>
+</body>
+</html>
