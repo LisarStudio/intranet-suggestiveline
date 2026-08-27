@@ -135,9 +135,15 @@
             <label for="fEmail">Email de banda</label>
             <div class="iw">
               <span class="ico">✉</span>
-              <input id="fEmail" type="email" name="email"
+              <input id="fEmail" type="text"
+                     name="email"
                      autocomplete="username"
-                     placeholder="tu@suggestiveline.com" required />
+                     autocapitalize="none"
+                     autocorrect="off"
+                     spellcheck="false"
+                     inputmode="email"
+                     placeholder="tu@suggestiveline.com"
+                     required />
             </div>
           </div>
           <div class="fg">
@@ -146,6 +152,9 @@
               <span class="ico">🔑</span>
               <input id="fPass" type="password" name="password"
                      autocomplete="current-password"
+                     autocapitalize="none"
+                     autocorrect="off"
+                     spellcheck="false"
                      placeholder="Tu contraseña" required />
               <button type="button" class="toggle-pwd" id="togglePwd">Ver</button>
             </div>
@@ -297,45 +306,62 @@
   // ── LOGIN LOGIC ────────────────────────────────────────────
   function doLogin(e, forceEmail, forcePass) {
     if (e) e.preventDefault();
-    const email  = (forceEmail || document.getElementById('fEmail').value).trim().toLowerCase();
-    const pass   = forcePass  || document.getElementById('fPass').value;
-    const fb     = document.getElementById('fb');
-    const btn    = document.getElementById('btnSubmit');
+    // Trim both fields + lowercase email — fixes mobile autocapitalize and autocorrect
+    var rawEmail = forceEmail || document.getElementById('fEmail').value;
+    var rawPass  = forcePass  || document.getElementById('fPass').value;
+    var email    = rawEmail.trim().toLowerCase();
+    var pass     = rawPass.trim(); // trim spaces mobile keyboard sometimes adds
 
-    fb.className = 'feedback';
+    var fb  = document.getElementById('fb');
+    var btn = document.getElementById('btnSubmit');
+
+    fb.className   = 'feedback';
     fb.textContent = '';
 
     if (!email || !pass) {
-      fb.className = 'feedback err';
+      fb.className   = 'feedback err';
       fb.textContent = '⚠️ Completa email y contraseña.';
       return;
     }
 
-    const users = getUsers();
-    const user  = users.find(u =>
-      u.email.toLowerCase() === email && u.password === pass && u.active !== false
-    );
+    var users = getUsers();
+    var user  = null;
+    for (var i = 0; i < users.length; i++) {
+      var u = users[i];
+      if (u.email.trim().toLowerCase() === email &&
+          u.password.trim() === pass &&
+          u.active !== false) {
+        user = u; break;
+      }
+    }
 
     if (!user) {
-      fb.className = 'feedback err';
-      fb.textContent = '❌ Credenciales incorrectas o cuenta inactiva.';
+      fb.className   = 'feedback err';
+      fb.textContent = '❌ Email o contraseña incorrectos. Verifica mayúsculas y espacios.';
       document.getElementById('fPass').value = '';
       return;
     }
 
-    // Save session
-    const session = {
+    // Save session to localStorage
+    var session = {
       id: user.id, email: user.email, name: user.name,
       role: user.role, instrument: user.instrument,
       avatar: user.avatar, bio: user.bio || ''
     };
-    localStorage.setItem('sl_session', JSON.stringify(session));
+    try {
+      localStorage.setItem('sl_session', JSON.stringify(session));
+    } catch(err) {
+      fb.className   = 'feedback err';
+      fb.textContent = '⚠️ Tu navegador bloquea el almacenamiento local. Desactiva el modo privado.';
+      return;
+    }
 
-    fb.className = 'feedback ok';
-    fb.textContent = `✅ Bienvenid@ ${user.name.split(' ')[0]}. Cargando tu panel...`;
+    fb.className   = 'feedback ok';
+    fb.textContent = '✅ Bienvenid@ ' + user.name.split(' ')[0] + '. Cargando...';
     btn.disabled = true;
 
-    setTimeout(() => { window.location.href = 'dashboard.html'; }, 700);
+    // Redirect immediately — no delay avoids mobile timer issues
+    window.location.href = 'dashboard.html';
   }
 
   // Password toggle
