@@ -1,0 +1,106 @@
+<%@ Page Language="C#" Debug="true" %>
+<%@ Import Namespace="System.Xml" %>
+<%@ Import Namespace="System.Xml.Xsl" %>
+<%@ Import Namespace="System.Xml.XPath" %>
+<%@ Import Namespace="System.Net" %>
+<%@ Import Namespace="System.Text" %>
+<%@ Import Namespace="System.Data" %>
+<%@ Import Namespace="System.Data.OleDb" %>
+<%@ Import Namespace="System.Globalization" %>
+
+<%@ Import Namespace="rjc" %>
+
+<!-- #include file="../lib_xml.aspx" -->
+<script language="C#" runat="server">
+public void Page_Load(Object sender, EventArgs E) 
+{  
+   try
+   {
+		string strempresa       = Request.Form["txtempresa"];
+		string strnombre        = Request.Form["txtnombre"];
+		string strclave      	= Request.Form["txtclave"];
+		
+		int ingreso=0;
+		string strmensaje = "";
+
+		EmpresaNeg ocmb = new EmpresaNeg(gstrconexion);
+	    string strxml = "<combo_empresa>" +  ocmb.search("","").toString() + "</combo_empresa>";
+	    ocmb=null;
+		
+		strxml+= "<empresa>"+strempresa + "</empresa>";
+		
+		ingreso=login(strnombre, strclave, strempresa);
+		
+	   //Response.Write("ok");
+	   if (ingreso>0)
+	   {
+		  //Response.Redirect("../frames.aspx");
+		  Response.Redirect("../menu/menu.aspx");
+	   }
+	   else
+	   {
+		   if(strmensaje=="")
+		   {	   
+				msg("Usuario o Clave no validos",strxml);
+		   }
+		   else
+		   { 
+				msg(strmensaje,"");
+		   }
+	   }
+   }
+   catch(Exception ex)
+   {
+		msg(ex.Message,"");
+   }
+}
+
+public void msg(string strmensaje, string strxml)
+{
+   writexml("<documento><mensaje>" + strmensaje + "</mensaje>" + strxml + "</documento>","login.xsl");
+}
+
+
+public int login(string strnombre, string strclave, string strempresa)
+{	
+	if (strnombre==null) strnombre="";
+	if (strclave==null) strclave="";
+	if (strempresa==null) strempresa="";
+	
+	UsuarioNeg oneg = new UsuarioNeg(gstrconexion);
+	rjc.Xml oxmlneg =	oneg.search(strnombre,"",strempresa);
+	int intusuario=0;
+	
+	if (oxmlneg.count()>0)
+	{
+		string strclavebase= oxmlneg.get("clave");
+		string strvigencia= oxmlneg.get("activo");
+		string strempresabase= oxmlneg.get("empresa_omision");
+			
+		if (strclavebase==strclave && strvigencia=="1" && strempresabase==strempresa)
+		{			
+			cookie("empresa",oxmlneg.get("empresa_omision"));
+			cookie("usuario",oxmlneg.get("usuario"));
+			cookie("usuario_nombre",oxmlneg.get("n_persona"));
+			cookie("empresa_nombre",oxmlneg.get("n_empresa"));
+			cookie("perfil","1");
+			intusuario=1;
+		}
+	}
+	
+	return intusuario;
+	
+	
+}
+
+
+
+
+
+
+
+
+
+	
+</script>
+

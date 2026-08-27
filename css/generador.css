@@ -1,0 +1,78 @@
+.panel-heading.panel-primary.titulo {
+  color: black;
+  background: #cceeff;
+}
+
+.tabla-titulo {
+  background: #1a75ff;
+  color: #f6f8f6;
+  font-family: sans-serif;
+}
+
+.btn.btn-success.boton {
+ background: #008ae6;
+ margin-left: 10px;
+  border-radius: 10px;
+}
+
+.row.fila {
+  padding: 5px;
+}
+
+.margen {
+  margin-left: 5px;
+}
+
+.btn.btn-info.boton {
+  margin-left: 5px;
+  background: #007399;
+}
+
+.container.top10 {
+  margin-top: 10px;
+}
+
+.cantidad {
+  margin-left: 15px;
+  font-family: serif;
+  color: #52527a;
+  font-size: 14px;
+  font-style: normal;
+}
+
+.combo-cantidad {
+  font-family: serif;
+}
+
+.combo-pagina {
+  font-family: serif;
+  margin-left: 5px;
+}
+
+.container {
+  width: auto;
+}
+
+
+.top10 { margin-top:10px; }
+.error{
+	background-color: #BC1010;
+	padding: 6px 12px;
+	border-radius: 4px;
+	color: white;
+	font-weight: bold;
+	margin-left: 16px;
+	margin-top: 6px;
+	position: absolute;
+}
+.error:before{ /* Este es un truco para crear una flechita */
+	content: '';
+	border-top: 8px solid transparent;
+	border-bottom: 8px solid transparent;
+	border-right: 8px solid #BC1010;
+	border-left: 8px solid transparent;
+	left: -16px;
+	position: absolute;
+	top: 5px;
+}
+

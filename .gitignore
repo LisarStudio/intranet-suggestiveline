@@ -1,0 +1,6 @@
+# Git Ignore
+*.user
+*.suo
+.vs/
+bin/
+obj/

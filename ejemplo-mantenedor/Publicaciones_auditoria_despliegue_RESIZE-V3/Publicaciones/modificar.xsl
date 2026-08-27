@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <xsl:output method="html" encoding="UTF-8" omit-xml-declaration="yes" />
+  <xsl:template match="/">
+    <html>
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Modificar publicación</title>
+        <link href="../bootstrap4/bootstrap.min.css" rel="stylesheet" />
+        <link rel="stylesheet" href="publicaciones.css?v=20260824" />
+        <script src="../js/validar.js"></script>
+        <script src="modificar.js?v=20260824"></script>
+      </head>
+      <body class="container">
+        <form name="frmmodificar" method="post" action="modificar_gra.aspx">
+          <input type="hidden" name="txtid" value="{documento/tabla/fila/IdPublicacion}" />
+          <h2 class="text-primary mt-2">Modificar publicación</h2>
+          <div class="card mb-2">
+            <div class="card-header bg-secondary text-white"><h4>Datos de la publicación</h4></div>
+            <div class="card-body">
+              <div class="form-row">
+                <div class="form-group col-md-8"><label>Título *</label><input name="txttitulo" maxlength="200" class="form-control" value="{documento/tabla/fila/Titulo}" /></div>
+                <div class="form-group col-md-4"><label>Estado *</label><select name="txtpublicado" class="form-control"><option value="0"><xsl:if test="documento/tabla/fila/Publicado='0'"><xsl:attribute name="selected">selected</xsl:attribute></xsl:if>Borrador</option><option value="1"><xsl:if test="documento/tabla/fila/Publicado='1'"><xsl:attribute name="selected">selected</xsl:attribute></xsl:if>Publicado</option></select></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group col-md-6"><label>Tema</label><select name="txtidtema" class="form-control"><option value="">Sin tema</option><xsl:for-each select="documento/temas/fila"><option value="{IdTema}"><xsl:if test="IdTema=/documento/tabla/fila/IdTema"><xsl:attribute name="selected">selected</xsl:attribute></xsl:if><xsl:value-of select="Nombre" /></option></xsl:for-each></select></div>
+                <div class="form-group col-md-6"><label>Usuario creador *</label><select name="txtidusuariocreador" class="form-control"><option value="">Seleccione...</option><xsl:for-each select="documento/usuarios/fila"><option value="{IdUsuario}"><xsl:if test="IdUsuario=/documento/tabla/fila/IdUsuarioCreador"><xsl:attribute name="selected">selected</xsl:attribute></xsl:if><xsl:value-of select="Nombre" /></option></xsl:for-each></select></div>
+              </div>
+              <div class="form-group"><label>Resumen *</label><textarea name="txtresumen" maxlength="1000" rows="4" class="form-control"><xsl:value-of select="documento/tabla/fila/Resumen" /></textarea></div>
+              <div class="form-group">
+                <label>Contenido *</label>
+                <div class="editor-toolbar"><button type="button" class="btn btn-sm btn-outline-secondary" onclick="formato('bold')"><b>Negrita</b></button><button type="button" class="btn btn-sm btn-outline-secondary" onclick="formato('italic')"><i>Cursiva</i></button><button type="button" class="btn btn-sm btn-outline-secondary" onclick="formato('underline')"><u>Subrayado</u></button><button type="button" class="btn btn-sm btn-outline-primary mb-0" onclick="abrirSelectorImagen()">Insertar imagen</button></div>
+                <div id="editor" class="editor" contenteditable="true" spellcheck="true" tabindex="0"></div>
+                <textarea id="txtcontenido" name="txtcontenido" hidden="hidden"><xsl:value-of select="documento/contenido" /></textarea>
+                <div id="image-status" class="image-status mt-1">Puede usar formato, listas, títulos e imágenes.</div>
+              </div>
+            </div>
+          </div>
+          <div class="text-right mb-3"><button type="button" class="btn btn-primary mr-2" onclick="grabar()">Grabar</button><button type="button" class="btn btn-secondary" onclick="history.back()">Cancelar</button></div>
+        </form>
+      </body>
+    </html>
+  </xsl:template>
+</xsl:stylesheet>

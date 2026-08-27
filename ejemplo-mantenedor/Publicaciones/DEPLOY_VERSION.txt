@@ -1,0 +1,5 @@
+PUBLICACIONES_EDITOR_VERSION=2026-08-24-RESIZE-V5
+EDITOR_FILE=Publicaciones/editor_common.js
+CSS_FILE=Publicaciones/publicaciones.css
+SOURCE_OF_TRUTH=Publicaciones/
+LEGACY_ROOT_COPY=Do not deploy the root-level editor_common.js/agregar.js/modificar.js as the Publications editor.

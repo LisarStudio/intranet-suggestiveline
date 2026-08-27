@@ -1,0 +1,2 @@
+document.write('<script src="editor_common.js?v=20260824r4"></script>');
+function grabar(){var f=document.frmmodificar;if(!f.txttitulo.value.trim()){custom_alert('Ingrese el título','Advertencia');return;}if(!f.txtresumen.value.trim()){custom_alert('Ingrese el resumen','Advertencia');return;}sincronizarEditor();if(!f.txtcontenido.value.trim()){custom_alert('Ingrese el contenido','Advertencia');return;}f.submit();}
