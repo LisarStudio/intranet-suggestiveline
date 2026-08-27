@@ -247,6 +247,26 @@
   </div>
 </div>
 
+<!-- MODAL: SUBIR PISTA (ADMIN ONLY) -->
+<div id="mTrack" class="modal-bg">
+  <div class="modal">
+    <h3>🎧 Subir Pista al Drive</h3>
+    <form onsubmit="saveTrack(event)">
+      <div class="fg"><label>Canción</label><select id="iTSong" class="ss"></select></div>
+      <div class="fg"><label>Nombre Pista / Stem</label><input id="iTName" type="text" class="si" placeholder="Ej: 0 Lead Vocals" required /></div>
+      <div class="fr">
+        <div class="fg"><label>Formato</label><select id="iTExt" class="ss"><option>MP3</option><option>WAV</option><option>FLAC</option><option>ZIP</option></select></div>
+        <div class="fg"><label>Tamaño Aprox.</label><input id="iTSize" type="text" class="si" value="3.5 MB" /></div>
+      </div>
+      <div class="fg"><label>Ruta / URL del archivo</label><input id="iTUrl" type="text" class="si" placeholder="uploads/pistas/1/0 Lead Vocals.mp3" value="uploads/pistas/1/0 Lead Vocals.mp3" required /></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
+        <button type="button" class="btn btn-s" onclick="closeModal('mTrack')">Cancelar</button>
+        <button type="submit" class="btn btn-p">📤 Subir Pista</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- MODAL: FICHA CANCIÓN -->
 <div id="mFicha" class="modal-bg">
   <div class="modal" style="max-width:680px;">
@@ -567,13 +587,6 @@ function renderDrive(){
   var instrMap={BAJISTA:'bass',BATERISTA:'drums',GUITARRISTA:'guitar',TECLISTA:'synth',VOCALISTA:'vocal',PRODUCTOR:null};
   var myI=instrMap[SES.role];
 
-  var rows=tracks.map(function(t){
-    var sng=songs.filter(function(s){return s.id===t.songId;})[0];
-    var hl=myI&&!isAdmin&&t.name.toLowerCase().indexOf(myI)>-1;
-    var ico=t.name.indexOf('Drums')>-1||t.name.indexOf('drum')>-1?'🥁':t.name.toLowerCase().indexOf('bass')>-1?'🎵':t.name.toLowerCase().indexOf('guitar')>-1?'🎸':t.name.toLowerCase().indexOf('synth')>-1?'🎹':t.name.toLowerCase().indexOf('vocal')>-1?'🎤':'🎧';
-    return '<tr'+(hl?' style="background:rgba(16,185,129,.05);"':'')+'>';
-    }).join('');
-
   var tblRows=tracks.map(function(t){
     var sng=songs.filter(function(s){return s.id===t.songId;})[0];
     var hl=myI&&!isAdmin&&t.name.toLowerCase().indexOf(myI)>-1;
@@ -589,8 +602,9 @@ function renderDrive(){
   }).join('');
 
   var hint=myI&&!isAdmin?'<div style="background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:.87rem;color:#9ca3af;">🎯 Pistas en <span style="color:#10b981;">verde</span> corresponden a tu instrumento como <strong style="color:#fff;">'+SES.instrument+'</strong>.</div>':'';
+  var addBtn=isAdmin?'<button class="btn btn-p" onclick="openTrackModal()">📤 Subir Pista</button>':'';
 
-  return '<div class="ph"><div><h1>🎧 Drive Interno de Pistas</h1><p>'+tracks.length+' stems de audio disponibles.</p></div></div>'+
+  return '<div class="ph"><div><h1>🎧 Drive Interno de Pistas</h1><p>'+tracks.length+' stems de audio disponibles.</p></div>'+addBtn+'</div>'+
     hint+
     '<div class="tbl-w"><table><thead><tr><th>Canción</th><th>Pista / Stem</th><th>Fmt</th><th>Tamaño</th><th>Reproductor</th><th>DL</th></tr></thead><tbody>'+tblRows+'</tbody></table></div>';
 }
@@ -842,6 +856,34 @@ function saveEvent(e){
     date:document.getElementById('iEDate').value,time:document.getElementById('iETime').value,
     loc:document.getElementById('iELoc').value||'Por definir',desc:document.getElementById('iEDesc').value||'',creator:SES.name});
   setSched(sched);closeModal('mEvent');render();
+}
+
+// ── TRACK SAVE (ADMIN ONLY) ──────────────────────────────────
+function openTrackModal(){
+  if(!isAdmin) return;
+  var songs=getSongs();
+  var opts=songs.map(function(s){return '<option value="'+s.id+'">'+s.title+'</option>';}).join('');
+  document.getElementById('iTSong').innerHTML=opts;
+  openModal('mTrack');
+}
+
+function saveTrack(e){
+  e.preventDefault();
+  if(!isAdmin) return;
+  var tracks=getTracks();
+  var sid=parseInt(document.getElementById('iTSong').value)||1;
+  var newId=Math.max.apply(null,tracks.map(function(t){return t.id;}).concat([0]))+1;
+  tracks.unshift({
+    id:newId,
+    songId:sid,
+    name:document.getElementById('iTName').value,
+    url:document.getElementById('iTUrl').value,
+    ext:document.getElementById('iTExt').value,
+    size:document.getElementById('iTSize').value||'3.5 MB',
+    uploader:SES.name
+  });
+  localStorage.setItem('sl_tracks',JSON.stringify(tracks));
+  closeModal('mTrack');render();
 }
 
 // ── MODALS ───────────────────────────────────────────────────
