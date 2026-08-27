@@ -576,8 +576,21 @@ const server = http.createServer((req, res) => {
         return res.end(getHTMLPage('Cronograma de Banda', 'cronograma', content));
     }
 
-    res.writeHead(404, { 'Content-Type': 'text/plain' });
-    res.end('Not found');
+    // Serve static HTML files (login.html, dashboard.html, index.html, etc.)
+    const htmlFile = path.join(ROOT_DIR, pathname === '/' ? 'login.html' : pathname);
+    if (fs.existsSync(htmlFile) && htmlFile.endsWith('.html')) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        return fs.createReadStream(htmlFile).pipe(res);
+    }
+
+    // Redirect / to login
+    if (pathname === '/') {
+        res.writeHead(302, { 'Location': '/login.html' });
+        return res.end();
+    }
+
+    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end('<h2>404 - No encontrado</h2><p><a href="/login.html">Ir al Login</a></p>');
 });
 
 server.listen(PORT, () => {
